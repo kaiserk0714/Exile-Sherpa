@@ -51,6 +51,7 @@ var trRules = []trRule{
 	rule(` · 싼 (\d+)건`, ` · cheapest $1`),
 	rule(`1만 건 이상`, `10,000+`),
 	rule(`([\d,]+)건`, `$1`),
+	rule(`제작 (\d+)단계`, `Crafted rank $1`),
 	rule(`생명력 합계 ([\d.]+) \(검색 ([\d.]+) 이상\)`, `Total Life $1 (search ≥ $2)`),
 	rule(`원소 저항 합계 ([\d.]+)% \(검색 ([\d.]+)% 이상\)`, `Total Elemental Resistance $1% (search ≥ $2%)`),
 	rule(`카오스 저항 합계 ([\d.]+)% \(검색 ([\d.]+)% 이상\)`, `Total Chaos Resistance $1% (search ≥ $2%)`),

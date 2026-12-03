@@ -191,6 +191,9 @@ func parseItem(text string) *Item {
 					}
 					if hKind == "crafted" {
 						hTag += " 제작"
+						if m := tierRe.FindStringSubmatch(ln); m != nil {
+							hTag += " " + m[1] + "단계"
+						}
 					} else if hKind == "fractured" {
 						hTag += " 분열"
 					} else if m := tierRe.FindStringSubmatch(ln); m != nil {
@@ -327,7 +330,6 @@ func parseItem(text string) *Item {
 			it.FKind[key] = kind
 		}
 	}
-	var life, ele, chaos float64
 	var tLife, tEle, tChaos float64
 	for _, m := range mods {
 		if m.kind == "enchant" || m.kind == "scourge" || m.kind == "crucible" {
@@ -339,43 +341,16 @@ func parseItem(text string) *Item {
 		if m.kind == "implicit" {
 			mm.Pos = "고정"
 		}
-		if hybChaos.MatchString(key) {
 
-			tEle += v
-			tChaos += v
-		} else if ps := pseudoOf(key); ps != nil {
-
-			crafted := false
-			for id, mult := range ps {
-				switch id {
-				case pkLife:
-					tLife += v * mult
-					if !crafted {
-						life += v * mult
-					}
-				case pkEle:
-					tEle += v * mult
-					if !crafted {
-						ele += v * mult
-					}
-				case pkChaos:
-					tChaos += v * mult
-					if !crafted {
-						chaos += v * mult
-					}
-				}
+		for id, mult := range pseudoOf(key) {
+			switch id {
+			case pkLife:
+				tLife += v * mult
+			case pkEle:
+				tEle += v * mult
+			case pkChaos:
+				tChaos += v * mult
 			}
-			for _, id := range []string{pkLife, pkEle, pkChaos} {
-				if _, ok := ps[id]; ok && !crafted {
-					mm.Keys = append(mm.Keys, id)
-					noteTier(id, m.kind, m.tier)
-				}
-			}
-			if crafted {
-				it.Crafted = append(it.Crafted, m.line)
-			}
-			it.Mods = append(it.Mods, mm)
-			continue
 		}
 		e, ok := lookup(m.kind, key, local)
 		if !ok {
@@ -415,20 +390,6 @@ func parseItem(text string) *Item {
 			it.Filters = append(it.Filters, f)
 		}
 	}
-	var ps []Filter
-	if life > 0 {
-		m := math.Floor(life * ratio())
-		ps = append(ps, Filter{"pseudo.pseudo_total_life", fmt.Sprintf("생명력 합계 %g (검색 %g 이상)", life, m), m, true, "pseudo.pseudo_total_life", life, "생명력 합계", ""})
-	}
-	if ele > 0 {
-		m := math.Floor(ele * ratio())
-		ps = append(ps, Filter{"pseudo.pseudo_total_elemental_resistance", fmt.Sprintf("원소 저항 합계 %g%% (검색 %g%% 이상)", ele, m), m, true, "pseudo.pseudo_total_elemental_resistance", ele, "원소 저항 합계 %", ""})
-	}
-	if chaos > 0 {
-		m := math.Floor(chaos * ratio())
-		ps = append(ps, Filter{"pseudo.pseudo_total_chaos_resistance", fmt.Sprintf("카오스 저항 합계 %g%% (검색 %g%% 이상)", chaos, m), m, true, "pseudo.pseudo_total_chaos_resistance", chaos, "카오스 저항 합계 %", ""})
-	}
-	it.Filters = append(ps, it.Filters...)
 	it.Life, it.Ele, it.Chaos = tLife, tEle, tChaos
 	return it
 }

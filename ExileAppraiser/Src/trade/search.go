@@ -116,18 +116,8 @@ func addMods(l *listing, kind string, raws []json.RawMessage, local bool) {
 		mm.NKey = norm(desc)
 		mm.V, mm.HasV = lineValue(desc)
 		if ps := pseudoOf(mm.NKey); ps != nil {
-			hyb := hybChaos.MatchString(mm.NKey)
-			for _, id := range []string{pkLife, pkEle, pkChaos} {
-				if mult, ok := ps[id]; ok {
-					l.Stats[id] += mm.V * mult
-					if !hyb {
-						mm.Keys = append(mm.Keys, id)
-					}
-				}
-			}
-			if !hyb {
-				l.Mods = append(l.Mods, mm)
-				continue
+			for id, mult := range ps {
+				l.Stats[id] += mm.V * mult
 			}
 		}
 		id := m.Hash

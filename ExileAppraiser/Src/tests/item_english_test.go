@@ -33,7 +33,7 @@ func TestEnglish(t *testing.T) {
 		ids = append(ids, f.ID+"|"+f.Label)
 	}
 	got := strings.Join(ids, "\n")
-	for _, want := range []string{"pseudo.pseudo_total_life", "pseudo.pseudo_total_elemental_resistance", "fractured.stat_eves|[접두 분열]", "explicit.stat_sup|[접미 제작]"} {
+	for _, want := range []string{"explicit.stat_life|[접두 T4]", "explicit.stat_fire|[접미 T2]", "fractured.stat_eves|[접두 분열]", "explicit.stat_sup|[접미 제작 2단계]"} {
 		if !strings.Contains(got, want) {
 			t.Fatalf("missing %s in\n%s", want, got)
 		}
@@ -62,5 +62,19 @@ func TestAutoPick(t *testing.T) {
 	}
 	if got != "01010" {
 		t.Fatalf("picks %s", got)
+	}
+}
+
+func TestNoMergedTotals(t *testing.T) {
+	TestEnglish(t)
+	txt := "Item Class: Boots\nRarity: Rare\nDread Trail\nTwo-Toned Boots\n--------\nItem Level: 85\n--------\n{ Prefix Modifier \"Robust\" (Tier: 4) — Life }\n+85(80-89) to maximum Life\n{ Suffix Modifier \"of the Volcano\" (Tier: 2) — Elemental, Fire, Resistance }\n+42(42-45)% to Fire Resistance\n"
+	it := parseItem(txt)
+	if len(it.Filters) != 2 || it.Life != 85 || it.Ele != 42 {
+		t.Fatalf("옵션 %d개, 합계 %g / %g", len(it.Filters), it.Life, it.Ele)
+	}
+	for _, f := range it.Filters {
+		if strings.HasPrefix(f.ID, "pseudo.") || !strings.HasPrefix(f.Label, "[접") {
+			t.Fatalf("합계로 묶였거나 접두·접미 표시가 없음: %s | %s", f.ID, f.Label)
+		}
 	}
 }
