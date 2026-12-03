@@ -118,15 +118,20 @@ func (l *limiter) left() int {
 	r := l.rules[len(l.rules)-1]
 	now := time.Now()
 	used, _ := l.count(now, r[1])
-	if n := len(l.srvUsed); n > 0 && now.Sub(l.srvAt) < time.Duration(l.srvSecs[n-1])*time.Second {
+
+	for i := range l.srvSecs {
+		d := l.srvSecs[i] - r[1]
+		if d < -30 || d > 30 || now.Sub(l.srvAt) >= time.Duration(l.srvSecs[i])*time.Second {
+			continue
+		}
 		after := 0
 		for _, h := range l.hits {
 			if h.After(l.srvAt) {
 				after++
 			}
 		}
-		if l.srvUsed[n-1]+after > used {
-			used = l.srvUsed[n-1] + after
+		if l.srvUsed[i]+after > used {
+			used = l.srvUsed[i] + after
 		}
 	}
 	if r[0]-used < 0 {
