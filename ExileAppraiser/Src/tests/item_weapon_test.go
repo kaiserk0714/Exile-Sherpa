@@ -148,6 +148,7 @@ func TestFoulbornUnique(t *testing.T) {
 }
 
 func TestUniqueFixedValue(t *testing.T) {
+	defer func(r int) { cfg.Ratio = r }(cfg.Ratio)
 	cfg.Ratio = 70
 	parseStats([]byte(`{"result":[{"id":"explicit","entries":[{"id":"explicit.stat_a","text":"장착된 젬 레벨 +#","type":"explicit"},{"id":"explicit.stat_b","text":"생명력 최대치 +#","type":"explicit"}]}]}`))
 	it := parseItem("아이템 종류: 갑옷\n아이템 희귀도: 고유\n시험 갑옷\n단순한 로브\n--------\n아이템 레벨: 80\n--------\n{ 고유 속성 부여 — 젬 }\n장착된 젬 레벨 +2\n{ 고유 속성 부여 — 생명력 }\n생명력 최대치 +80(70-100)\n")

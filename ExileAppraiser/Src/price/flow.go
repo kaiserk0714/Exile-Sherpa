@@ -338,7 +338,11 @@ func (s *session) lines() []Line {
 			out = append(out, Line{Text: " 체크한 옵션으로 검색", Color: cHead, Bold: true, Right: "▶", RColor: cHead, Click: clickAgain})
 		}
 		for _, sk := range s.it.Skipped {
-			out = append(out, L(" × 검색에 못 넣은 줄: "+sk, cDim))
+			if s.it.Rarity == "고유" {
+				out = append(out, L(" × 거래소 목록에 없는 줄 (이름으로 찾으므로 검색에는 지장 없음): "+sk, cDim))
+			} else {
+				out = append(out, L(" × 검색에 못 넣은 줄: "+sk, cDim))
+			}
 		}
 	}
 	if !divFresh {

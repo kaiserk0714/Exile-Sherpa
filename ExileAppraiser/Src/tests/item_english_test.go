@@ -97,3 +97,38 @@ func TestSameStatNotMerged(t *testing.T) {
 		t.Fatalf("조건 %s 없음: %s", want, q)
 	}
 }
+
+func TestPluralLookup(t *testing.T) {
+	defer func(r int) { cfg.Ratio = r }(cfg.Ratio)
+	cfg.Ratio = 70
+	parseStats([]byte(`{"result":[{"id":"explicit","entries":[
+{"id":"explicit.stat_flask","text":"Leftmost # Magic Utility Flask constantly applies its Flask Effect to you"},
+{"id":"explicit.stat_dex","text":"+# to Dexterity"}]}]}`))
+	it := parseItem("Item Class: Belts\nRarity: Unique\nMageblood\nHeavy Belt\n--------\nItem Level: 80\n--------\n{ Unique Modifier }\n+34(30-50) to Dexterity\n{ Unique Modifier }\nLeftmost 4(2-4) Magic Utility Flasks constantly apply their Flask Effects to you\n")
+	if it == nil || len(it.Skipped) != 0 || len(it.Filters) != 2 {
+		t.Fatalf("옵션을 못 찾음: %+v", it)
+	}
+	if f := it.Filters[1]; f.ID != "explicit.stat_flask" || f.V != 4 || f.Min != 4 {
+		t.Fatalf("플라스크 옵션이 틀림: %+v", f)
+	}
+	if it.Filters[0].Min != 23 {
+		t.Fatalf("민첩 최소 %g", it.Filters[0].Min)
+	}
+	if plural("방어도 +#") != "방어도 +#" {
+		t.Fatal("한글 글자가 바뀜")
+	}
+}
+
+func TestTwoLineAndChanceMods(t *testing.T) {
+	parseStats([]byte(`{"result":[{"id":"explicit","entries":[
+{"id":"explicit.stat_shrine","text":"Gain a random Shrine Buff for # seconds when you Blind a\nnon-Blinded Rare or Unique Enemy"},
+{"id":"explicit.stat_blind","text":"#% chance to Blind Enemies on Hit"},
+{"id":"explicit.stat_dex","text":"+# to Dexterity"}]}]}`))
+	it := parseItem("Item Class: Claws\nRarity: Unique\nThe Covetous Dark\nEye Gouger\n--------\nItem Level: 80\n--------\n{ Unique Modifier }\nBlind Enemies on Hit\n{ Unique Modifier }\nGain a random Shrine Buff for 15 seconds when you Blind a\nnon-Blinded Rare or Unique Enemy\n{ Unique Modifier }\n+34(30-50) to Dexterity\n")
+	if it == nil || len(it.Skipped) != 0 || len(it.Filters) != 3 {
+		t.Fatalf("옵션을 못 찾음: %+v", it)
+	}
+	if it.Filters[0].ID != "explicit.stat_blind" || it.Filters[0].HasV || it.Filters[1].ID != "explicit.stat_shrine" {
+		t.Fatalf("옵션이 틀림: %+v", it.Filters)
+	}
+}

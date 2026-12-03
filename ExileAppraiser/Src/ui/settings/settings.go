@@ -79,7 +79,7 @@ func initSettings(inst uintptr) {
 	ctl("STATIC", "내 계정 이름", 0, lx, y+4, 140, 22, 0)
 
 	cAcct = ctl("EDIT", "", 0x00800000|0x00010000|0x0080, cx, y, cw, 28, 0)
-	hint("아이디#넘버 형식으로 입력 (예: 아이디#1234)", cx, y+32, cw)
+	hint("아이디#넘버 (예: 아이디#1234)", cx, y+32, cw)
 	hint("사용자 등록 매물은 검색에서 제외됩니다.", cx, y+52, cw)
 	hint("닫아도 꺼지지 않고 트레이(시계 옆 아이콘)에 남습니다", lx, int(footY)-28, int(setCW)-36)
 

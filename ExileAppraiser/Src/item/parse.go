@@ -56,7 +56,38 @@ func lookup(kind, key string, local bool) (statEntry, bool) {
 			return e, true
 		}
 	}
+
+	pk := plural(key)
+	for _, g := range groups {
+		if e, ok := statPl[g][pk]; ok && e.ID != "" {
+			return e, true
+		}
+	}
+
+	for _, g := range groups {
+		if e, ok := statCh[g][pk]; ok && e.ID != "" {
+			return e, true
+		}
+	}
 	return statEntry{}, false
+}
+
+var chanceRe = regexp.MustCompile(`#%의? 확률로 |#% chance to `)
+
+var pluralWord = map[string]string{"applies": "apply", "their": "its", "are": "is", "has": "have", "does": "do", "were": "was", "these": "this", "those": "that"}
+
+func plural(key string) string {
+	ws := strings.Fields(key)
+	for i, w := range ws {
+		l := strings.ToLower(w)
+		if r, ok := pluralWord[l]; ok {
+			l = r
+		} else if len(l) > 3 && strings.HasSuffix(l, "s") && !strings.HasSuffix(l, "ss") && l[0] < 0x80 {
+			l = l[:len(l)-1]
+		}
+		ws[i] = l
+	}
+	return strings.Join(ws, " ")
 }
 
 var tmplTok = regexp.MustCompile(`#|\d+(?:\.\d+)?`)
@@ -274,6 +305,20 @@ func parseItem(text string) *Item {
 			mods = append(mods, mod{ln, kind, strings.TrimSpace(hTag), si, marked, hPos, hTier, hGrp, ranged})
 		}
 	}
+
+	for i := 0; i+1 < len(mods); i++ {
+		a, b := mods[i], mods[i+1]
+		if a.grp == "" || a.grp != b.grp {
+			continue
+		}
+		if _, ok := lookup(a.kind, norm(a.line), true); ok {
+			continue
+		}
+		if _, ok := lookup(a.kind, norm(a.line+" "+b.line), true); ok {
+			mods[i].line = a.line + " " + b.line
+			mods = append(mods[:i+1], mods[i+2:]...)
+		}
+	}
 	if it.Class == "시신" {
 
 		for i := range mods {
@@ -391,6 +436,10 @@ func parseItem(text string) *Item {
 		if e.HasHash && hasV && v > 0 && !neg {
 			f.Min, f.HasV, f.V = math.Floor(v*ratio()), true, v
 			if gemLvlMod.MatchString(m.line) {
+				f.Min = v
+			}
+
+			if v < 10 && v == math.Floor(v) {
 				f.Min = v
 			}
 

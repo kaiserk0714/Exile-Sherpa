@@ -46,10 +46,10 @@ func parseStats(raw []byte) error {
 	for _, g := range d.Result {
 		m, ml := map[string]statEntry{}, map[string]statEntry{}
 		for _, e := range g.Entries {
-			if strings.Contains(e.Text, "\n") {
+			t := strings.Join(strings.Fields(strings.ReplaceAll(e.Text, "\n", " ")), " ")
+			if len(t) > 300 {
 				continue
 			}
-			t := e.Text
 			dst := m
 			if strings.HasSuffix(t, "(특정)") {
 				t = strings.TrimSpace(strings.TrimSuffix(t, "(특정)"))
@@ -64,6 +64,31 @@ func parseStats(raw []byte) error {
 			}
 		}
 		statMap[g.ID], statLoc[g.ID] = m, ml
+		pl := map[string]statEntry{}
+		for _, src := range []map[string]statEntry{m, ml} {
+			for k, e := range src {
+				pk := plural(k)
+				if old, ok := pl[pk]; ok && old.ID != e.ID {
+					e = statEntry{}
+				}
+				pl[pk] = e
+			}
+		}
+		statPl[g.ID] = pl
+		ch := map[string]statEntry{}
+		for _, src := range []map[string]statEntry{m, ml} {
+			for k, e := range src {
+				if !chanceRe.MatchString(k) {
+					continue
+				}
+				ck := plural(chanceRe.ReplaceAllString(k, ""))
+				if old, ok := ch[ck]; ok && old.ID != e.ID {
+					e = statEntry{}
+				}
+				ch[ck] = e
+			}
+		}
+		statCh[g.ID] = ch
 	}
 	if len(statMap["explicit"]) == 0 {
 		return fmt.Errorf("옵션 목록이 비어 있음")
