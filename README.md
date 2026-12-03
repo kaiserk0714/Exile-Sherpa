@@ -7,6 +7,11 @@ Path of Exile 1에서 아이템 위에 마우스를 올리고 단축키를 누�
 **This product isn't affiliated with or endorsed by Grinding Gear Games in any way.**
 이 프로그램은 Grinding Gear Games, 카카오게임즈와 무관하며 승인이나 보증을 받지 않았습니다. 사용에 따른 책임은 사용자에게 있습니다.
 
+## 내려받기
+- **[Exile Appraiser.exe 내려받기](https://github.com/kaiserk0714/Trade_poe_Exile_Appraiser/raw/main/Download/Exile%20Appraiser.exe)** (최신 버전, 설치 없이 실행)
+- 저장소의 [Download](Download) 폴더에 같은 파일이 있습니다. 지난 버전은 [Releases](https://github.com/kaiserk0714/Trade_poe_Exile_Appraiser/releases)에서 받을 수 있습니다.
+- 서명이 없는 프로그램이라 처음 실행할 때 윈도우가 경고를 띄울 수 있습니다.
+
 ## 이 프로그램이 하는 일 (정확한 동작)
 
 ### 단축키를 눌렀을 때 (기본 Ctrl+D)
@@ -54,6 +59,9 @@ Path of Exile 1에서 아이템 위에 마우스를 올리고 단축키를 누�
 - `poe.kakaogames.com` 또는 `www.pathofexile.com` — 거래소 조회
 - `poe.ninja` — 화폐·아이템 시세
 - `api.github.com`, `github.com` — 새 버전 확인과 받기
+
+## 라이선스
+[MIT License](LICENSE). 저작권 표시와 라이선스 문구를 남기면 누구나 자유롭게 쓰고 고치고 배포할 수 있습니다. 어떤 보증도 하지 않습니다.
 
 ## 제작
 Jimmy's art space

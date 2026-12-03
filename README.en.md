@@ -7,6 +7,11 @@ A price-check overlay for Path of Exile 1. Hover an item, press a hotkey, and th
 **This product isn't affiliated with or endorsed by Grinding Gear Games in any way.**
 It is not affiliated with Kakao Games either. Use it at your own risk.
 
+## Download
+- **[Download Exile Appraiser.exe](https://github.com/kaiserk0714/Trade_poe_Exile_Appraiser/raw/main/Download/Exile%20Appraiser.exe)** (latest version, no installation)
+- The same file is in the [Download](Download) folder. Older versions are under [Releases](https://github.com/kaiserk0714/Trade_poe_Exile_Appraiser/releases).
+- The program is not code-signed, so Windows may show a warning on first run.
+
 ## What the program does (exactly)
 
 ### When you press the hotkey (default Ctrl+D)
@@ -82,6 +87,9 @@ python Src/build/build.py
 `Exile Appraiser.exe` is created at the top of the repository. On Windows you can also double-click `Src/build/build.bat`.
 
 Changes per version are listed in [CHANGELOG.md](CHANGELOG.md) (Korean).
+
+## License
+[MIT License](LICENSE).
 
 ## Author
 Jimmy's art space

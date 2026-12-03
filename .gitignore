@@ -1,4 +1,5 @@
 *.exe
+!Download/*.exe
 *.syso
 *.zip
 .build/
