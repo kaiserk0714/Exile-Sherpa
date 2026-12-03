@@ -546,7 +546,10 @@ func priceCheck(text string, show func([]Line)) {
 	if it.Name != "" {
 		title = it.Name + " — " + it.Base
 	}
-	sub := it.Class + " · " + it.Rarity
+	sub := it.Class
+	if it.Rarity != "" {
+		sub += " · " + it.Rarity
+	}
 	if it.Ilvl > 0 {
 		sub += fmt.Sprintf(" · 아이템 레벨 %d", it.Ilvl)
 	}
@@ -568,6 +571,11 @@ func priceCheck(text string, show func([]Line)) {
 		return
 	}
 	kind := simpleKind(it)
+
+	viscera := it.Class == "살덩이" && len(it.Filters) > 0
+	if viscera {
+		kind = ""
+	}
 	if kind == "exchange" {
 		gmu.Lock()
 		gItem = it
@@ -595,7 +603,7 @@ func priceCheck(text string, show func([]Line)) {
 		s.steps = simpleSteps(it, kind)
 	case it.Rarity == "고유" && len(it.Filters) == 0:
 		s.steps = append(s.steps, &step{label: "같은 고유 아이템", it: cloneItem(it)})
-	case it.Rarity == "희귀" || it.Rarity == "마법" || it.Rarity == "고유":
+	case it.Rarity == "희귀" || it.Rarity == "마법" || it.Rarity == "고유" || viscera:
 		fl := it.Filters
 		dps := 0
 		if strings.HasPrefix(cat, "weapon") {
@@ -618,6 +626,12 @@ func priceCheck(text string, show func([]Line)) {
 			s.sel[i] = autoPick(it, x)
 			if x.HasV {
 				s.min[i] = numText(x.Min)
+			}
+			if viscera {
+				s.sel[i] = true
+				if x.HasV {
+					s.min[i] = numText(x.V)
+				}
 			}
 		}
 		for i := range fl {
