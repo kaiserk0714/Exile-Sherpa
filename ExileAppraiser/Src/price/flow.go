@@ -111,13 +111,13 @@ func (s *session) isCore(i int) bool {
 	if strings.HasPrefix(f.ID, "weapon.") {
 		return s.sel[i]
 	}
-	switch s.it.FKind[f.Key] {
+	kind, t := kindTier(s.it, f)
+	switch kind {
 	case "fractured":
 		return true
 	case "implicit", "crafted":
 		return false
 	}
-	t := s.it.FTier[f.Key]
 	return t >= 1 && t <= 2
 }
 
@@ -501,7 +501,7 @@ func (s *session) buildSteps() {
 				f.HasV = false
 			}
 			if v, err := strconv.ParseFloat(s.max[i], 64); err == nil {
-				fmax[f.Key] = v
+				fmax[f.Key] += v
 			}
 		}
 		fl = append(fl, f)
@@ -528,13 +528,13 @@ func (s *session) buildSteps() {
 }
 
 func autoPick(it *Item, f Filter) bool {
-	switch it.FKind[f.Key] {
+	kind, t := kindTier(it, f)
+	switch kind {
 	case "fractured":
 		return true
 	case "implicit", "crafted":
 		return false
 	}
-	t := it.FTier[f.Key]
 	if t == 0 {
 		return true
 	}
@@ -779,4 +779,11 @@ func optSection(f Filter) int {
 		return 1
 	}
 	return 2
+}
+
+func kindTier(it *Item, f Filter) (string, int) {
+	if f.Kind != "" {
+		return f.Kind, f.Tier
+	}
+	return it.FKind[f.Key], it.FTier[f.Key]
 }

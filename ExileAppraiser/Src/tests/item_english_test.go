@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"os"
 	"strings"
 	"testing"
@@ -76,5 +77,23 @@ func TestNoMergedTotals(t *testing.T) {
 		if strings.HasPrefix(f.ID, "pseudo.") || !strings.HasPrefix(f.Label, "[접") {
 			t.Fatalf("합계로 묶였거나 접두·접미 표시가 없음: %s | %s", f.ID, f.Label)
 		}
+	}
+}
+
+func TestSameStatNotMerged(t *testing.T) {
+	TestEnglish(t)
+	txt := "Item Class: Boots\nRarity: Rare\nDread Trail\nTwo-Toned Boots\n--------\nItem Level: 85\n--------\n{ Prefix Modifier \"Robust\" (Tier: 4) — Life }\n+85(80-89) to maximum Life\n{ Prefix Modifier \"Other\" (Tier: 2) — Life }\n+20(18-22) to maximum Life\n"
+	it := parseItem(txt)
+	if len(it.Filters) != 2 || it.Filters[0].Tier != 4 || it.Filters[1].Tier != 2 || strings.Contains(it.Filters[0].Label, " + ") {
+		t.Fatalf("줄이 합쳐졌거나 등급이 틀림: %+v", it.Filters)
+	}
+	cfg.AutoTier = 3
+	if autoPick(it, it.Filters[0]) || !autoPick(it, it.Filters[1]) {
+		t.Fatal("등급을 줄마다 따로 보지 않음")
+	}
+	q := string(buildQuery(it, it.Filters, 2))
+	want := fmt.Sprintf(`"id":"explicit.stat_life","value":{"min":%g}`, it.Filters[0].Min+it.Filters[1].Min)
+	if strings.Count(q, `"explicit.stat_life"`) != 1 || !strings.Contains(q, want) {
+		t.Fatalf("조건 %s 없음: %s", want, q)
 	}
 }

@@ -94,6 +94,7 @@ func buildQuery(it *Item, fl []Filter, k int, desc ...bool) []byte {
 	wf := map[string]any{}
 	if len(fl) > 0 {
 		var sf []any
+		seen := map[string]int{}
 		for _, f := range fl {
 			val := map[string]any{}
 			if f.HasV {
@@ -108,10 +109,27 @@ func buildQuery(it *Item, fl []Filter, k int, desc ...bool) []byte {
 				}
 				continue
 			}
+
+			if j, ok := seen[f.ID]; ok {
+				old := sf[j].(map[string]any)
+				ov, _ := old["value"].(map[string]any)
+				if ov == nil {
+					ov = map[string]any{}
+				}
+				if f.HasV {
+					prev, _ := ov["min"].(float64)
+					ov["min"] = prev + f.Min
+				}
+				if len(ov) > 0 {
+					old["value"] = ov
+				}
+				continue
+			}
 			m := map[string]any{"id": f.ID}
 			if len(val) > 0 {
 				m["value"] = val
 			}
+			seen[f.ID] = len(sf)
 			sf = append(sf, m)
 		}
 		if k > len(sf) {

@@ -353,42 +353,44 @@ func parseItem(text string) *Item {
 			}
 		}
 		e, ok := lookup(m.kind, key, local)
+		neg := false
+		if !ok {
+			for _, p := range [][2]string{{"감소", "증가"}, {"reduced", "increased"}} {
+				if strings.Contains(key, p[0]) {
+					if e, ok = lookup(m.kind, strings.Replace(key, p[0], p[1], 1), local); ok {
+						neg = true
+						break
+					}
+				}
+			}
+		}
 		if !ok {
 			it.Skipped = append(it.Skipped, m.line)
 			it.Mods = append(it.Mods, mm)
 			continue
 		}
-		if tv, ok := valueBy(m.line, e.Tmpl); ok {
+		if tv, ok := valueBy(m.line, e.Tmpl); ok && !neg {
 			v, hasV = tv, true
 			mm.V, mm.HasV = tv, true
 		}
 		mm.Keys = []string{keyOf(e.ID)}
 		noteTier(keyOf(e.ID), m.kind, m.tier)
 		it.Mods = append(it.Mods, mm)
-		f := Filter{ID: e.ID, Label: m.line, Key: keyOf(e.ID), Short: key, Grp: m.grp}
+		f := Filter{ID: e.ID, Label: m.line, Key: keyOf(e.ID), Short: key, Grp: m.grp, Kind: m.kind}
+		if strings.HasPrefix(m.tier, "T") {
+			f.Tier, _ = strconv.Atoi(m.tier[1:])
+		}
 		if m.tag != "" {
 			f.Label = "[" + m.tag + "] " + m.line
 		}
-		if e.HasHash && hasV && v > 0 {
+		if e.HasHash && hasV && v > 0 && !neg {
 			f.Min, f.HasV, f.V = math.Floor(v*ratio()), true, v
 			if gemLvlMod.MatchString(m.line) {
 				f.Min = v
 			}
 		}
-		dup := false
-		for i, x := range it.Filters {
-			if x.ID == f.ID {
-				dup = true
-				if x.HasV && f.HasV {
-					it.Filters[i].Min += f.Min
-					it.Filters[i].V += f.V
-					it.Filters[i].Label += " + " + m.line
-				}
-			}
-		}
-		if !dup {
-			it.Filters = append(it.Filters, f)
-		}
+
+		it.Filters = append(it.Filters, f)
 	}
 	it.Life, it.Ele, it.Chaos = tLife, tEle, tChaos
 	return it
