@@ -65,7 +65,7 @@ var trWords = map[string]string{
 	"빨강 = 낮거나 없음 ▼": "Red = lower or missing ▼", "갈색 = 다른 옵션": "Brown = other mod", "파랑 = 제작": "Blue = crafted",
 	"거래소에서 이 검색 열기 (즉시 구입·은신처 이동은 거래소에서)": "Open this search on the trade site (buy out / travel to hideout there)",
 	"처음 매물로": "Back to the first listings",
-	"접두":     "Prefix", "접미": "Suffix", "고정": "Implicit", "제작": "Crafted", "분열": "Fractured",
+	"접두":     "Prefix", "접미": "Suffix", "고정": "Implicit", "제작": "Crafted", "분열": "Fractured", "티어없음": "no tier",
 	"디바인": "divine", "카오스": "chaos",
 
 	"희귀": "Rare", "마법": "Magic", "고유": "Unique", "일반": "Normal", "화폐": "Currency", "점술 카드": "Divination Card",

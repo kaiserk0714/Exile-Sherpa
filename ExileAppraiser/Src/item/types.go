@@ -12,6 +12,7 @@ type Filter struct {
 	Key   string
 	V     float64
 	Short string
+	Grp   string
 }
 
 func keyOf(id string) string {

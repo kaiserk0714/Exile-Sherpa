@@ -13,15 +13,13 @@ func fmtCx(c float64) string {
 	if !strings.HasSuffix(s, " 디바인") || divRate <= 0 {
 		return s
 	}
+	total := comma(int(math.Round(c)))
 	whole := math.Floor(c/divRate + 1e-9)
 	rest := math.Round(c - whole*divRate)
-	if rest < 1 || rest >= divRate-0.5 || !strings.Contains(s, ".") {
-		return s
+	if whole < 1 || rest < 1 || rest >= divRate-0.5 || !strings.Contains(s, ".") {
+		return fmt.Sprintf("%s (%s 카오스)", s, total)
 	}
-	if whole < 1 {
-		return fmt.Sprintf("%s (%s 카오스)", s, comma(int(math.Round(c))))
-	}
-	return fmt.Sprintf("%s (%s 카오스 = %s 디바인 + %s 카오스)", s, comma(int(math.Round(c))), comma(int(whole)), comma(int(rest)))
+	return fmt.Sprintf("%s (%s 카오스 = %s 디바인 + %s 카오스)", s, total, comma(int(whole)), comma(int(rest)))
 }
 
 func fmtC(c float64) string {

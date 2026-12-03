@@ -166,6 +166,9 @@ func parseItem(text string) *Item {
 						hTag += " 분열"
 					} else if m := tierRe.FindStringSubmatch(ln); m != nil {
 						hTag += " T" + m[1]
+					} else if hTag != "" {
+
+						hTag += " 티어없음"
 					}
 				}
 				f := strings.Fields(hTag)
@@ -353,7 +356,7 @@ func parseItem(text string) *Item {
 		mm.Keys = []string{keyOf(e.ID)}
 		noteTier(keyOf(e.ID), m.kind, m.tier)
 		it.Mods = append(it.Mods, mm)
-		f := Filter{ID: e.ID, Label: m.line, Key: keyOf(e.ID), Short: key}
+		f := Filter{ID: e.ID, Label: m.line, Key: keyOf(e.ID), Short: key, Grp: m.grp}
 		if m.tag != "" {
 			f.Label = "[" + m.tag + "] " + m.line
 		}
@@ -378,15 +381,15 @@ func parseItem(text string) *Item {
 	var ps []Filter
 	if life > 0 {
 		m := math.Floor(life * ratio())
-		ps = append(ps, Filter{"pseudo.pseudo_total_life", fmt.Sprintf("생명력 합계 %g (검색 %g 이상)", life, m), m, true, "pseudo.pseudo_total_life", life, "생명력 합계"})
+		ps = append(ps, Filter{"pseudo.pseudo_total_life", fmt.Sprintf("생명력 합계 %g (검색 %g 이상)", life, m), m, true, "pseudo.pseudo_total_life", life, "생명력 합계", ""})
 	}
 	if ele > 0 {
 		m := math.Floor(ele * ratio())
-		ps = append(ps, Filter{"pseudo.pseudo_total_elemental_resistance", fmt.Sprintf("원소 저항 합계 %g%% (검색 %g%% 이상)", ele, m), m, true, "pseudo.pseudo_total_elemental_resistance", ele, "원소 저항 합계 %"})
+		ps = append(ps, Filter{"pseudo.pseudo_total_elemental_resistance", fmt.Sprintf("원소 저항 합계 %g%% (검색 %g%% 이상)", ele, m), m, true, "pseudo.pseudo_total_elemental_resistance", ele, "원소 저항 합계 %", ""})
 	}
 	if chaos > 0 {
 		m := math.Floor(chaos * ratio())
-		ps = append(ps, Filter{"pseudo.pseudo_total_chaos_resistance", fmt.Sprintf("카오스 저항 합계 %g%% (검색 %g%% 이상)", chaos, m), m, true, "pseudo.pseudo_total_chaos_resistance", chaos, "카오스 저항 합계 %"})
+		ps = append(ps, Filter{"pseudo.pseudo_total_chaos_resistance", fmt.Sprintf("카오스 저항 합계 %g%% (검색 %g%% 이상)", chaos, m), m, true, "pseudo.pseudo_total_chaos_resistance", chaos, "카오스 저항 합계 %", ""})
 	}
 	it.Filters = append(ps, it.Filters...)
 	it.Life, it.Ele, it.Chaos = tLife, tEle, tChaos

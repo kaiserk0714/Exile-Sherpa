@@ -62,6 +62,43 @@ func (s *session) activate() {
 	curS = s
 }
 
+func (s *session) lead(i int) int {
+	g := s.all[i].Grp
+	if g == "" {
+		return i
+	}
+	for j := 0; j < i; j++ {
+		if s.all[j].Grp == g {
+			return j
+		}
+	}
+	return i
+}
+
+func (s *session) optCount() (total, on int) {
+	for i := range s.all {
+		if s.lead(i) != i {
+			continue
+		}
+		total++
+		if s.sel[i] {
+			on++
+		}
+	}
+	return
+}
+
+func (s *session) setGroup(i int, v bool) {
+	l := s.lead(i)
+	for j := range s.all {
+		if s.lead(j) == l {
+			s.sel[j] = v
+		}
+	}
+}
+
+var optTag = regexp.MustCompile(`^\[[^\]]*\] `)
+
 func head2(t, r string) Line {
 	return Line{Text: t, Color: cHead, Bold: true, Sep: true, Right: r, RColor: cDim}
 }
@@ -79,6 +116,10 @@ func (s *session) lines() []Line {
 		} else if base == nil && len(st.ls) > 0 {
 			base = st
 		}
+	}
+	if base != nil && len(s.all) > 0 && s.used != nil && s.changed() {
+
+		out = append(out, L(" ※ 아래 가격은 조건을 바꾸기 전 결과입니다 · 다시 검색해야 바뀝니다", cWarn))
 	}
 	if base != nil {
 		ps := prices(base.ls)
@@ -114,6 +155,9 @@ func (s *session) lines() []Line {
 			basis += " · 내 것이 옵션이 더 맞아 더 받을 수 있음"
 		}
 		out = append(out, L(basis, cDim))
+		if len(base.ls) < 3 {
+			out = append(out, L(fmt.Sprintf(" ※ 매물이 %d건뿐이라 예상가는 참고만 하세요", len(base.ls)), cWarn))
+		}
 		if crowd && capNote == "" {
 			out = append(out, L(crowdNote, cHead))
 		}
@@ -164,18 +208,20 @@ func (s *session) lines() []Line {
 		out = append(out, ln)
 	}
 	if len(s.all) > 0 {
-		on := 0
-		for _, v := range s.sel {
-			if v {
-				on++
-			}
-		}
-		out = append(out, head2("검색 옵션", fmt.Sprintf("%d개 중 %d개 선택 · 눌러서 켜고 끔", len(s.all), on)))
+		total, on := s.optCount()
+		out = append(out, head2("검색 옵션", fmt.Sprintf("%d개 중 %d개 선택 · 눌러서 켜고 끔", total, on)))
 		for i, fl := range s.all {
 			label := searchNote.ReplaceAllString(fl.Label, "")
-			ln := Line{Text: " □ " + label, Color: cDim, Click: optBase + i}
+			box := " □ "
 			if s.sel[i] {
-				ln.Text, ln.Color = " ■ "+label, cText
+				box = " ■ "
+			}
+			if s.lead(i) != i {
+				box, label = "      └ ", optTag.ReplaceAllString(label, "")
+			}
+			ln := Line{Text: box + label, Color: cDim, Click: optBase + i}
+			if s.sel[i] {
+				ln.Color = cText
 			}
 			if fl.HasV {
 				ln.Boxes = []string{s.min[i], s.max[i]}
@@ -199,7 +245,15 @@ func (s *session) lines() []Line {
 	if !divFresh {
 		out = append(out, L(fmt.Sprintf("※ 디바인 환율을 못 받아 1 디바인 = %g 카오스로 계산", divRate), cDim))
 	}
-	out = append(out, L("검색 범위: "+scopeText()+freshText, cDim), L(fmt.Sprintf("검색 여유: 앞으로 5분 안에 %d번", limSearch.left()), cDim))
+	out = append(out, L("검색 범위: "+scopeText()+freshText, cDim))
+	if n := limSearch.left(); n > 0 {
+		out = append(out, L(fmt.Sprintf("검색 여유: 앞으로 5분 안에 %d번", n), cDim))
+	} else if w := int(limSearch.wait().Seconds()) + 1; w > 1 {
+
+		out = append(out, L(fmt.Sprintf("검색 여유: 0번 · 지금 누르면 약 %d초 기다린 뒤 검색합니다", w), cWarn))
+	} else {
+		out = append(out, L("검색 여유: 0번 · 한도를 다 써서 잠시 뒤에 검색됩니다", cWarn))
+	}
 	return out
 }
 
@@ -361,7 +415,8 @@ func (s *session) buildSteps() {
 	if len(fl) == 0 {
 		return
 	}
-	label := fmt.Sprintf("선택한 옵션 %d개 모두 일치", len(fl))
+	_, on := s.optCount()
+	label := fmt.Sprintf("선택한 옵션 %d개 모두 일치", on)
 	s.steps = append(s.steps, &step{label: label, it: cloneItem(s.it), fl: fl, k: len(fl)})
 	if cfg.Seller == 0 {
 		c := cloneItem(s.it)
@@ -395,7 +450,7 @@ func flowClick(c int, show func([]Line)) (int, bool) {
 	switch {
 	case c >= optBase && c < optBase+len(s.all):
 		s.editCommit()
-		s.sel[c-optBase] = !s.sel[c-optBase]
+		s.setGroup(c-optBase, !s.sel[s.lead(c-optBase)])
 		show(s.lines())
 		return 0, true
 	case c == clickAgain:
@@ -520,6 +575,9 @@ func priceCheck(text string, show func([]Line)) {
 			if x.HasV {
 				s.min[i] = numText(x.Min)
 			}
+		}
+		for i := range fl {
+			s.sel[i] = s.sel[s.lead(i)]
 		}
 	default:
 		fail("이 버전은 희귀·마법·고유 장비만 검색합니다.")
