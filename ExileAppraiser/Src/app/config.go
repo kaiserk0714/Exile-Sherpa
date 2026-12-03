@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
+	"sync"
 )
 
 type config struct {
@@ -24,26 +26,71 @@ type config struct {
 	HasPos      bool   `json:"hasPos"`
 	PosX        int32  `json:"posX"`
 	PosY        int32  `json:"posY"`
+
+	UpdateTried string     `json:"updateTried,omitempty"`
+	Limits      *limitFile `json:"limits,omitempty"`
 }
 
 var cfg = config{HotMod: 2, HotVK: 0x44, CloseVK: 0x20, Ratio: 80, AutoTier: 3}
 
-func cfgPath() string { return filepath.Join(exeDir, "overlay-settings.json") }
+func cfgPath() string { return filepath.Join(dataDir(), "settings.json") }
+
+var cfgMu sync.Mutex
+
+func migrateFiles() {
+	old := func(n string) string { return filepath.Join(exeDir, n) }
+	move := func(from, to string) {
+		if _, err := os.Stat(from); err != nil {
+			return
+		}
+		if _, err := os.Stat(to); err == nil || os.Rename(from, to) != nil {
+			os.Remove(from)
+		}
+	}
+	move(old("overlay-settings.json"), cfgPath())
+	move(old("overlay-log.txt"), filepath.Join(dataDir(), "log.txt"))
+
+	for _, n := range []string{"stats-cache.json", "items-cache.json", "static-cache.json", "stats-cache-global.json", "items-cache-global.json", "static-cache-global.json"} {
+		os.Remove(old(n))
+	}
+}
 
 func loadCfg() {
+	migrateFiles()
+	if b, err := os.ReadFile(cfgPath()); err == nil {
+		c := cfg
+		if json.Unmarshal(b, &c) == nil && c.HotVK != 0 && c.Ratio >= 50 && c.Ratio <= 100 {
+			cfg = c
+		}
+	}
+
+	changed := false
+	lim := filepath.Join(exeDir, "overlay-limits.json")
+	if b, err := os.ReadFile(lim); err == nil {
+		var f limitFile
+		if cfg.Limits == nil && json.Unmarshal(b, &f) == nil {
+			cfg.Limits, changed = &f, true
+		}
+		os.Remove(lim)
+	}
+	if exe, err := os.Executable(); err == nil {
+		if b, err := os.ReadFile(exe + ".update-tried"); err == nil {
+			if cfg.UpdateTried == "" {
+				cfg.UpdateTried, changed = strings.TrimSpace(string(b)), true
+			}
+			os.Remove(exe + ".update-tried")
+		}
+	}
+	if changed {
+		saveCfg()
+	}
 	loadLimits()
-	b, err := os.ReadFile(cfgPath())
-	if err != nil {
-		return
-	}
-	c := cfg
-	if json.Unmarshal(b, &c) == nil && c.HotVK != 0 && c.Ratio >= 50 && c.Ratio <= 100 {
-		cfg = c
-	}
 	setServer()
 }
 
 func saveCfg() {
+	cfgMu.Lock()
+	defer cfgMu.Unlock()
 	b, _ := json.MarshalIndent(cfg, "", "  ")
 	os.WriteFile(cfgPath(), b, 0644)
 }

@@ -35,7 +35,7 @@ func onHotkey() {
 		defer func() {
 			if r := recover(); r != nil {
 				logf("panic: %v", r)
-				show([]Line{L("프로그램 오류가 났습니다. overlay-log.txt를 보내 주세요.", cWarn)})
+				show([]Line{L("프로그램 오류가 났습니다. cache 폴더의 log.txt를 보내 주세요.", cWarn)})
 			}
 			mu.Lock()
 			busy = false

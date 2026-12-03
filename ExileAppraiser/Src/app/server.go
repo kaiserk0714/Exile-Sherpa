@@ -1,10 +1,5 @@
 package main
 
-import (
-	"path/filepath"
-	"strings"
-)
-
 var host = "https://poe.kakaogames.com"
 
 func setServer() {
@@ -12,13 +7,6 @@ func setServer() {
 	if cfg.Server == 1 {
 		host = "https://www.pathofexile.com"
 	}
-}
-
-func cacheFile(name string) string {
-	if cfg.Server == 1 {
-		name = strings.Replace(name, ".json", "-global.json", 1)
-	}
-	return filepath.Join(exeDir, name)
 }
 
 func serverName() string {

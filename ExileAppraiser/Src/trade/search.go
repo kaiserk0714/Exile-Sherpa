@@ -245,9 +245,9 @@ func errText(err error) string {
 		case 429:
 			return "거래소가 요청 제한으로 막았습니다. 화면 아래의 남은 시간을 확인해 주세요."
 		case 403:
-			return "거래소가 접속을 막았습니다 (403). overlay-log.txt를 보내 주세요."
+			return "거래소가 접속을 막았습니다 (403). cache 폴더의 log.txt를 보내 주세요."
 		case 400:
-			return "거래소가 검색 조건을 거부했습니다 (400). overlay-log.txt를 보내 주세요."
+			return "거래소가 검색 조건을 거부했습니다 (400). cache 폴더의 log.txt를 보내 주세요."
 		}
 		return fmt.Sprintf("거래소 오류 (%d)", he.Status)
 	}

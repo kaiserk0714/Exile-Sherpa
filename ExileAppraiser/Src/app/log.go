@@ -10,7 +10,7 @@ import (
 func logf(f string, a ...any) {
 	logMu.Lock()
 	defer logMu.Unlock()
-	fp, err := os.OpenFile(filepath.Join(exeDir, "overlay-log.txt"), os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
+	fp, err := os.OpenFile(filepath.Join(dataDir(), "log.txt"), os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
 	if err != nil {
 		return
 	}

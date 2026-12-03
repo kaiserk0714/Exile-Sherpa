@@ -85,8 +85,7 @@ func selfUpdate() bool {
 		return false
 	}
 
-	tried := exe + ".update-tried"
-	if b, err := os.ReadFile(tried); err == nil && strings.TrimSpace(string(b)) == latest {
+	if cfg.UpdateTried == latest {
 		logf("update: release %s was already installed but this exe is %s; the attached exe is older than its tag", latest, version)
 		return false
 	}
@@ -125,7 +124,8 @@ func selfUpdate() bool {
 		os.Rename(exe+".old", exe)
 		return false
 	}
-	os.WriteFile(tried, []byte(latest), 0644)
+	cfg.UpdateTried = latest
+	saveCfg()
 	r, _, _ := shell32.NewProc("ShellExecuteW").Call(0, uintptr(unsafe.Pointer(u16("open"))), uintptr(unsafe.Pointer(u16(exe))), 0, 0, 1)
 	if r <= 32 {
 		logf("update relaunch failed: %d", r)

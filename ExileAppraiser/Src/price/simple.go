@@ -263,7 +263,7 @@ func simpleCheck(it *Item, kind, text, title string, lines []Line, show func([]L
 		if err != nil {
 			if he, ok := err.(*httpErr); ok && he.Status == 400 {
 				lines = append(lines, L(" 거래소가 이 아이템 이름을 알아보지 못했습니다: "+it.Base, cWarn))
-				lines = append(lines, L(" overlay-log.txt를 보내 주시면 맞춰 넣겠습니다.", cDim))
+				lines = append(lines, L(" cache 폴더의 log.txt를 보내 주시면 맞춰 넣겠습니다.", cDim))
 				put()
 				return
 			}

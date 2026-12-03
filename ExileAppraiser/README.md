@@ -51,13 +51,14 @@ Path of Exile 1에서 아이템 위에 마우스를 올리고 단축키를 누�
 - **지원 범위**: Path of Exile 1의 카카오 한글판(poe.kakaogames.com)과 글로벌 영어판(pathofexile.com). Path of Exile 2는 아직 지원하지 않습니다.
 - **지원 운영체제**: 윈도우만 지원합니다. 리눅스와 macOS는 지원하지 않습니다. 다른 운영체제용으로 만들고 싶다면 이 저장소의 소스를 자유롭게 가져다 쓰면 됩니다([MIT License](../LICENSE)). 아이템 해석·거래소 통신·시세 계산(`ExileAppraiser/Src`의 `item`, `trade`, `price`)은 운영체제와 무관한 코드이고, 화면과 입력(`ui`, `platform`)만 새로 만들면 됩니다.
 
-## 프로그램이 만드는 파일 (exe와 같은 폴더)
+## 프로그램이 만드는 파일 (exe 옆의 `cache` 폴더)
+프로그램을 켜면 exe와 같은 자리에 `cache` 폴더를 확인하고, 없으면 만듭니다. 만드는 파일은 모두 이 폴더 안에 있습니다.
+
 | 파일 | 내용 |
 |---|---|
-| `overlay-settings.json` | 설정 (단축키, 테마, 서버, 계정 이름 등) |
-| `overlay-log.txt` | 동작 기록. **복사한 아이템 글자가 그대로 적힙니다** (메모에 적은 가격 포함) |
-| `stats-cache.json`, `items-cache.json`, `static-cache.json` | 거래소에서 받은 옵션·아이템 목록 |
-| `overlay-limits.json` | 요청 한도 기록 |
+| `cache/settings.json` | 설정 (단축키, 테마, 서버, 계정 이름 등), 요청 한도 기록, 마지막으로 받은 업데이트 버전 |
+| `cache/cache.json` | 거래소에서 받은 옵션·아이템 목록 (글로벌 서버는 `cache-global.json`) |
+| `cache/log.txt` | 동작 기록. **복사한 아이템 글자가 그대로 적힙니다** (메모에 적은 가격 포함) |
 
 이 파일들은 내 컴퓨터에만 저장되고 어디에도 보내지 않습니다.
 

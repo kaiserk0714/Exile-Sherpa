@@ -1,10 +1,7 @@
 package main
 
 import (
-	"encoding/json"
 	"net/http"
-	"os"
-	"path/filepath"
 	"strconv"
 	"strings"
 	"sync"
@@ -166,8 +163,6 @@ type limitFile struct {
 	Until map[string]int64   `json:"until"`
 }
 
-func limitsPath() string { return filepath.Join(exeDir, "overlay-limits.json") }
-
 func saveLimits() {
 	f := limitFile{map[string][]int64{}, map[string]int64{}}
 	for _, l := range []*limiter{limSearch, limFetch, limExch} {
@@ -178,19 +173,17 @@ func saveLimits() {
 		f.Until[l.name] = l.until.UnixMilli()
 		l.mu.Unlock()
 	}
-	b, _ := json.Marshal(f)
-	os.WriteFile(limitsPath(), b, 0644)
+	cfgMu.Lock()
+	cfg.Limits = &f
+	cfgMu.Unlock()
+	saveCfg()
 }
 
 func loadLimits() {
-	b, err := os.ReadFile(limitsPath())
-	if err != nil {
+	if cfg.Limits == nil {
 		return
 	}
-	var f limitFile
-	if json.Unmarshal(b, &f) != nil {
-		return
-	}
+	f := *cfg.Limits
 	now := time.Now()
 	for _, l := range []*limiter{limSearch, limFetch, limExch} {
 		l.mu.Lock()

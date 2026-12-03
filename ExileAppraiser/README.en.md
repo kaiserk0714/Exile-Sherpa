@@ -48,13 +48,14 @@ It is not affiliated with Kakao Games either. Use it at your own risk.
 - **Supported**: Path of Exile 1 on the Kakao Korean realm (poe.kakaogames.com) and the global English realm (pathofexile.com). Path of Exile 2 is not supported yet.
 - **Operating systems**: Windows only. Linux and macOS are not supported. If you want to build it for another operating system, you are free to use the source in this repository ([MIT License](../LICENSE)). Item parsing, trade requests and price logic (`ExileAppraiser/Src`의 `item`, `trade`, `price`) are platform-independent; only the windows and input code (`ui`, `platform`) needs to be written again.
 
-## Files the program creates (next to the exe)
+## Files the program creates (in the `cache` folder next to the exe)
+On start the program checks for a `cache` folder next to the exe and creates it if missing. Everything it writes goes in that folder.
+
 | File | Contents |
 |---|---|
-| `overlay-settings.json` | Settings (hotkey, theme, server, account name, ...) |
-| `overlay-log.txt` | Activity log. **The copied item text is written here as is** (including the price in the note) |
-| `stats-cache.json`, `items-cache.json`, `static-cache.json` | Mod and item lists downloaded from the trade site |
-| `overlay-limits.json` | Rate-limit bookkeeping |
+| `cache/settings.json` | Settings (hotkey, theme, server, account name, ...), rate-limit bookkeeping, last installed update |
+| `cache/cache.json` | Mod and item lists downloaded from the trade site (`cache-global.json` for the global server) |
+| `cache/log.txt` | Activity log. **The copied item text is written here as is** (including any price in the note) |
 
 These files stay on your computer and are not sent anywhere.
 

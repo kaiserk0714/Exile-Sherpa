@@ -3,10 +3,8 @@ package main
 import (
 	"encoding/json"
 	"fmt"
-	"os"
 	"regexp"
 	"strings"
-	"time"
 )
 
 type statEntry struct {
@@ -24,23 +22,9 @@ func norm(s string) string {
 }
 
 func loadStats() error {
-	cache := cacheFile("stats-cache.json")
-	var raw []byte
-	if st, err := os.Stat(cache); err == nil && time.Since(st.ModTime()) < 24*time.Hour {
-		raw, _ = os.ReadFile(cache)
-	}
-	if raw == nil {
-		b, err := doReq("GET", host+"/api/trade/data/stats", nil, nil)
-		if err != nil {
-			if old, e2 := os.ReadFile(cache); e2 == nil {
-				raw = old
-			} else {
-				return err
-			}
-		} else {
-			raw = b
-			os.WriteFile(cache, b, 0644)
-		}
+	raw, err := cachedGet("stats", host+"/api/trade/data/stats")
+	if err != nil {
+		return err
 	}
 	return parseStats(raw)
 }
@@ -91,20 +75,7 @@ var baseNames = map[string]bool{}
 var altItems = map[string][2]string{}
 
 func loadItems() {
-	cache := cacheFile("items-cache.json")
-	var raw []byte
-	if st, err := os.Stat(cache); err == nil && time.Since(st.ModTime()) < 24*time.Hour {
-		raw, _ = os.ReadFile(cache)
-	}
-	if raw == nil {
-		b, err := doReq("GET", host+"/api/trade/data/items", nil, nil)
-		if err != nil {
-			raw, _ = os.ReadFile(cache)
-		} else {
-			raw = b
-			os.WriteFile(cache, b, 0644)
-		}
-	}
+	raw, _ := cachedGet("items", host+"/api/trade/data/items")
 	var d struct {
 		Result []struct {
 			Entries []struct {
@@ -167,20 +138,7 @@ func loadLeague() error {
 }
 
 func loadStatic() {
-	cache := cacheFile("static-cache.json")
-	var raw []byte
-	if st, err := os.Stat(cache); err == nil && time.Since(st.ModTime()) < 24*time.Hour {
-		raw, _ = os.ReadFile(cache)
-	}
-	if raw == nil {
-		b, err := doReq("GET", host+"/api/trade/data/static", nil, nil)
-		if err != nil {
-			raw, _ = os.ReadFile(cache)
-		} else {
-			raw = b
-			os.WriteFile(cache, b, 0644)
-		}
-	}
+	raw, _ := cachedGet("static", host+"/api/trade/data/static")
 	var d struct {
 		Result []struct {
 			Entries []struct {
