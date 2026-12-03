@@ -146,3 +146,12 @@ func TestFoulbornUnique(t *testing.T) {
 		t.Fatalf("보통 고유인데 삿된 매물을 빼지 않음: %s", q)
 	}
 }
+
+func TestUniqueFixedValue(t *testing.T) {
+	cfg.Ratio = 70
+	parseStats([]byte(`{"result":[{"id":"explicit","entries":[{"id":"explicit.stat_a","text":"장착된 젬 레벨 +#","type":"explicit"},{"id":"explicit.stat_b","text":"생명력 최대치 +#","type":"explicit"}]}]}`))
+	it := parseItem("아이템 종류: 갑옷\n아이템 희귀도: 고유\n시험 갑옷\n단순한 로브\n--------\n아이템 레벨: 80\n--------\n{ 고유 속성 부여 — 젬 }\n장착된 젬 레벨 +2\n{ 고유 속성 부여 — 생명력 }\n생명력 최대치 +80(70-100)\n")
+	if it == nil || len(it.Filters) != 2 || it.Filters[0].Min != 2 || it.Filters[1].Min != 56 {
+		t.Fatalf("최소 수치가 틀림: %+v", it)
+	}
+}

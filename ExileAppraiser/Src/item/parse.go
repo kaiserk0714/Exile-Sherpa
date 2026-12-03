@@ -158,6 +158,7 @@ func parseItem(text string) *Item {
 		sec             int
 		marked          bool
 		pos, tier, grp  string
+		ranged          bool
 	}
 	var mods []mod
 	anyImplicitMark := false
@@ -215,6 +216,7 @@ func parseItem(text string) *Item {
 				}
 				continue
 			}
+			ranged := rangeRe.MatchString(ln)
 			ln = strings.TrimSpace(tailRe.ReplaceAllString(rangeRe.ReplaceAllString(ln, ""), ""))
 			if ln == "" || strings.HasPrefix(ln, "(") {
 				continue
@@ -269,7 +271,7 @@ func parseItem(text string) *Item {
 			if !advanced && (strings.HasSuffix(ln, ".") || strings.HasSuffix(ln, "\"")) {
 				continue
 			}
-			mods = append(mods, mod{ln, kind, strings.TrimSpace(hTag), si, marked, hPos, hTier, hGrp})
+			mods = append(mods, mod{ln, kind, strings.TrimSpace(hTag), si, marked, hPos, hTier, hGrp, ranged})
 		}
 	}
 	if it.Class == "시신" {
@@ -389,6 +391,10 @@ func parseItem(text string) *Item {
 		if e.HasHash && hasV && v > 0 && !neg {
 			f.Min, f.HasV, f.V = math.Floor(v*ratio()), true, v
 			if gemLvlMod.MatchString(m.line) {
+				f.Min = v
+			}
+
+			if it.Rarity == "고유" && !m.ranged && strings.Contains(text, "{ ") {
 				f.Min = v
 			}
 		}

@@ -12,7 +12,7 @@ It is not affiliated with Kakao Games either. Use it at your own risk.
 ## Download
 - **[Download Exile Appraiser.exe](https://github.com/kaiserk0714/Exile-Sherpa/raw/main/ExileAppraiser/Download/Exile%20Appraiser.exe)** (latest version, no installation)
 - The same file is in the [Download](Download) folder. Older versions are under [Releases](https://github.com/kaiserk0714/Exile-Sherpa/releases).
-- The program is not code-signed, so Windows may show a warning on first run.
+- The program is not code-signed, so Windows may show a warning on first run. If the "Windows protected your PC" window appears, click **More info**, then **Run anyway**.
 
 ## What the program does (exactly)
 
@@ -37,6 +37,7 @@ It is not affiliated with Kakao Games either. Use it at your own risk.
 - The ticked mods and their values (min–max), item slot, rarity
 - **Corrupted or not**: only listings in the same state as your item.
 - **Weapon DPS**: computed from the item text (physical damage, elemental damage, attacks per second) and shown above the options list. Display only; it is not a search condition.
+- **Fixed values on uniques**: mods with a fixed value and no roll range (e.g. +2 to Level of Socketed Gems) are searched at exactly that value, with no margin.
 - **Full items**: when 6 or more mods would be ticked, only the core mods (T1–T2 and fractured) are searched, because almost nothing matches all of them. You can change the ticks yourself.
 - **Timeless Jewels**: the price depends heavily on the seed, so the estimate is unreliable. A warning line is shown; check the trade site yourself.
 - Not included: base type and defence values, item level, influence, sockets and links. Real prices can differ because of these.
@@ -53,7 +54,7 @@ It is not affiliated with Kakao Games either. Use it at your own risk.
 - **Rate limits**: it reads the limits the trade site returns and stays within them, waiting or not sending when close to the limit. The limit is shared with trade searches from your browser on the same network address.
 - **Key capture**: while the price panel is shown, the close key (default Space) is not passed to the game. While typing into a number box, digits, the decimal point, Backspace, Enter and Esc are not passed to the game either. They return to the game when you finish typing or close the panel.
 - **Administrator rights**: it runs as administrator so the hotkey and copy key also work when the game runs as administrator.
-- **Supported**: Path of Exile 1 on the Kakao Korean realm (poe.kakaogames.com) and the global English realm (pathofexile.com). Path of Exile 2 is not supported yet.
+- **Supported**: Path of Exile 1 on the Kakao Korean realm (poe.kakaogames.com) and the global English realm (pathofexile.com). Path of Exile 2 is not supported yet. **Only the Kakao Korean realm has been verified in the real game.** The global English realm has code and automated tests only and has not been verified with a real client yet. If something is wrong, please report it with `log.txt` from the `cache` folder.
 - **Operating systems**: Windows only. Linux and macOS are not supported. If you want to build it for another operating system, you are free to use the source in this repository ([MIT License](../LICENSE)). Item parsing, trade requests and price logic (`ExileAppraiser/Src`의 `item`, `trade`, `price`) are platform-independent; only the windows and input code (`ui`, `platform`) needs to be written again.
 
 ## Files the program creates (in the `cache` folder next to the exe)
