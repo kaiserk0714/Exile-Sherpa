@@ -51,24 +51,19 @@ func TestPickWeapon(t *testing.T) {
 	it := &Item{PDPS: 389.4, DPS: 389.4}
 	d := dpsFilters(it)
 	fl := append(d, Filter{ID: "explicit.stat_local_phys", Label: "[접두 T1] 물리 피해 170% 증가", Grp: "h1"},
-		Filter{ID: "explicit.stat_crit", Label: "[접미 T2] 치명타 확률 30% 증가", Grp: "h2"},
-		Filter{ID: "explicit.stat_spell", Label: "[접두 T1] 주문 피해 80% 증가", Grp: "h3"})
-	s := &session{it: it, all: fl, sel: []bool{true, true, true, true}}
+		Filter{ID: "explicit.stat_crit", Label: "[접미 T2] 치명타 확률 30% 증가", Grp: "h2"})
+	s := &session{it: it, all: fl, sel: []bool{true, true, false}, min: make([]string, 3), max: make([]string, 3), edit: -1}
 	s.pickWeapon(len(d))
-	if len(d) != 1 || !s.sel[0] || s.sel[1] || !s.sel[2] || !s.sel[3] {
+	if len(d) != 1 || s.sel[0] || !s.sel[1] || s.sel[2] {
 		t.Fatalf("체크 %v (DPS 옵션 %d개)", s.sel, len(d))
 	}
-
-	s = &session{it: it, all: fl, sel: []bool{true, false, true, true}}
-	s.pickWeapon(len(d))
-	if !s.sel[0] || s.sel[1] || !s.sel[2] {
-		t.Fatalf("체크 %v", s.sel)
+	if total, on := s.optCount(); total != 2 || on != 1 {
+		t.Fatalf("옵션 수 %d개 중 %d개", total, on)
 	}
-
-	s = &session{it: it, all: append(append([]Filter{}, d...), fl[2:]...), sel: []bool{true, true, true}}
-	s.pickWeapon(len(d))
-	if s.sel[0] || !s.sel[1] || !s.sel[2] {
-		t.Fatalf("체크 %v", s.sel)
+	for _, l := range s.lines() {
+		if strings.Contains(l.Text, "[무기]") && (l.Click != 0 || len(l.Boxes) > 0 || strings.Contains(l.Text, "□") || strings.Contains(l.Text, "■")) {
+			t.Fatalf("무기 DPS 줄이 누를 수 있게 나옴: %+v", l)
+		}
 	}
 }
 

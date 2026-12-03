@@ -80,7 +80,7 @@ func (s *session) lead(i int) int {
 
 func (s *session) optCount() (total, on int) {
 	for i := range s.all {
-		if s.lead(i) != i {
+		if s.lead(i) != i || strings.HasPrefix(s.all[i].ID, "weapon.") {
 			continue
 		}
 		total++
@@ -161,29 +161,9 @@ func baitCut(ps []float64) ([]float64, bool) {
 }
 
 func (s *session) pickWeapon(dps int) {
-	if dps <= 0 {
-		return
-	}
-	for i := 0; i < dps; i++ {
-		s.sel[i] = false
-	}
-	good := false
-	for i := dps; i < len(s.all); i++ {
 
-		if dpsMod.MatchString(s.all[i].Label) {
-			good = true
-			s.setGroup(i, false)
-		}
-	}
-	if !good {
-		return
-	}
-	want := "weapon.pdps"
-	if s.it.EDPS > s.it.PDPS {
-		want = "weapon.edps"
-	}
-	for i := 0; i < dps; i++ {
-		s.sel[i] = s.all[i].ID == want
+	for i := 0; i < dps && i < len(s.sel); i++ {
+		s.sel[i] = false
 	}
 }
 
@@ -325,10 +305,15 @@ func (s *session) lines() []Line {
 				box, label = "      └ ", optTag.ReplaceAllString(label, "")
 			}
 			ln := Line{Text: box + label, Color: cDim, Click: optBase + i}
+			if i > 0 && optSection(fl) != optSection(s.all[i-1]) {
+				ln.Sep = true
+			}
 			if s.sel[i] {
 				ln.Color = cText
 			}
-			if fl.HasV {
+			if optSection(fl) == 0 {
+				ln = Line{Text: "   " + label, Color: cText, Sep: ln.Sep}
+			} else if fl.HasV {
 				ln.Boxes = []string{s.min[i], s.max[i]}
 				if s.edit == i {
 					ln.Boxes[s.editBox-1] = s.editBuf + "|"
@@ -337,6 +322,12 @@ func (s *session) lines() []Line {
 			}
 			out = append(out, ln)
 		}
+		optEnd := len(out)
+		defer func() {
+			if optEnd < len(out) {
+				out[optEnd].Sep = true
+			}
+		}()
 		if s.note != "" && !s.changed() {
 			out = append(out, L(s.note, cHead))
 		}
@@ -644,9 +635,6 @@ func priceCheck(text string, show func([]Line)) {
 		subLine.Right, subLine.RColor = "타락", cWarn
 	}
 	head := []Line{{Text: title, Color: cTitle, Title: true}, subLine}
-	if it.DPS > 0 {
-		head = append(head, L(fmt.Sprintf("물리 DPS %g · 원소 DPS %g · 전체 DPS %g", it.PDPS, it.EDPS, it.DPS), cDim))
-	}
 	fail := func(msg string) { show(append(append([]Line{}, head...), L(msg, cWarn))) }
 	if statsErr != nil || league == "" {
 		fail("거래소 기본 자료를 받지 못했습니다. 프로그램을 다시 켜 주세요.")
@@ -782,3 +770,13 @@ func flowEditKey(k byte, show func([]Line)) bool {
 }
 
 func flowEditing() bool { return curS != nil && curS.edit >= 0 }
+
+func optSection(f Filter) int {
+	switch {
+	case strings.HasPrefix(f.ID, "weapon."):
+		return 0
+	case strings.HasPrefix(f.Label, "[고정]"):
+		return 1
+	}
+	return 2
+}

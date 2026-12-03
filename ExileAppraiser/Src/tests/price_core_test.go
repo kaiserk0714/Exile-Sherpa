@@ -70,3 +70,33 @@ func TestTimelessWarning(t *testing.T) {
 		t.Error("경고가 맨 위에 없음")
 	}
 }
+
+func TestOptionSeparators(t *testing.T) {
+	s := coreSession()
+	s.all = []Filter{{ID: "weapon.pdps", Label: "[무기] 물리 DPS 312.7"}, {ID: "weapon.edps", Label: "[무기] 원소 DPS 104"},
+		{ID: "implicit.x", Key: "x", Label: "[고정] 일반 정확도 40% 증가"},
+		{ID: "explicit.a", Key: "a", Label: "[접두 T3] 물리 피해 추가"}, {ID: "explicit.c", Key: "c", Label: "[접미 T2] 치명타 확률"}}
+	s.sel, s.min, s.max = make([]bool, 5), make([]string, 5), make([]string, 5)
+	s.sel[4] = true
+	var got []bool
+	ls := s.lines()
+	last := -1
+	for i, l := range ls {
+		if (l.Click >= optBase && l.Click < optBase+5) || strings.Contains(l.Text, "[무기]") {
+			got = append(got, l.Sep)
+			last = i
+		}
+	}
+	want := []bool{false, false, true, true, false}
+	if len(got) != 5 {
+		t.Fatalf("옵션 줄 %d개", len(got))
+	}
+	for i := range want {
+		if got[i] != want[i] {
+			t.Fatalf("구분선 %v, 기대 %v", got, want)
+		}
+	}
+	if last+1 >= len(ls) || !ls[last+1].Sep {
+		t.Error("옵션 목록 아래 구분선 없음")
+	}
+}
