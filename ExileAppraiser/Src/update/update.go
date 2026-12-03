@@ -15,6 +15,8 @@ import (
 
 const updateRepo = "kaiserk0714/Exile-Sherpa"
 
+var updateOwner = strings.SplitN(updateRepo, "/", 2)[0]
+
 func newer(a, b string) bool {
 	pa, pb := strings.Split(a, "."), strings.Split(b, ".")
 	for i := 0; i < len(pa) || i < len(pb); i++ {
@@ -72,7 +74,8 @@ func selfUpdate() bool {
 	}
 	url, size := "", int64(0)
 	for _, a := range rel.Assets {
-		if strings.HasSuffix(strings.ToLower(a.Name), ".exe") && strings.HasPrefix(a.URL, "https://github.com/"+updateRepo+"/") {
+
+		if strings.HasSuffix(strings.ToLower(a.Name), ".exe") && strings.HasPrefix(a.URL, "https://github.com/"+updateOwner+"/") {
 			url, size = a.URL, a.Size
 			break
 		}
