@@ -96,15 +96,25 @@ python ExileAppraiser/Src/build/build.py
 
 ## 감사한 분들
 
+이 프로그램은 아래 분들이 만들고 공개해 주신 것 덕분에 존재합니다. 진심으로 감사드립니다.
+
 ### 커뮤니티
-- **[Path of Exile 거래소](https://www.pathofexile.com/trade)** (Grinding Gear Games), **[카카오게임즈 거래소](https://poe.kakaogames.com/trade)**: 게임과 공식 거래소를 만들고 운영합니다.
-- **[poe.ninja](https://poe.ninja)**: 화폐와 아이템 시세 자료를 제공합니다.
-- **[Awakened PoE Trade](https://github.com/SnosMe/awakened-poe-trade)**, **[Sidekick](https://github.com/Sidekick-Poe/Sidekick)**: 먼저 길을 낸 시세 확인 도구들입니다. 거래소 요청을 얼마나, 어떻게 보내야 하는지 참고했습니다. 코드를 가져다 쓰지는 않았습니다.
+- **[Path of Exile 거래소](https://www.pathofexile.com/trade)** (Grinding Gear Games), **[카카오게임즈 거래소](https://poe.kakaogames.com/trade)**: 멋진 게임과 누구나 쓸 수 있는 거래소를 만들고 운영해 주셔서 감사합니다.
+- **[poe.ninja](https://poe.ninja)**: 화폐와 아이템 시세 자료를 무료로 공개해 주셔서 감사합니다. 이 자료가 없었다면 시세 환산을 할 수 없었습니다.
+- **[Awakened PoE Trade](https://github.com/SnosMe/awakened-poe-trade)**, **[Sidekick](https://github.com/Sidekick-Poe/Sidekick)**: 시세 확인 도구의 길을 먼저 내고 소스를 공개해 주셔서 감사합니다. 거래소에 요청을 얼마나, 어떻게 보내야 하는지 많이 배웠습니다. 코드를 가져다 쓰지는 않았습니다.
 
 ### 기술
-- **[Go](https://go.dev)**: 이 프로그램을 만든 언어입니다.
+- **[Go](https://go.dev)**: 훌륭한 언어와 도구를 무료로 공개해 주신 Go 팀과 기여자분들께 감사드립니다. 이 프로그램을 이 언어로 만들었습니다.
 
 위 회사와 프로젝트는 이 프로그램과 관계가 없으며, 이 프로그램을 승인하거나 보증하지 않습니다.
+
+## 자료 출처와 권리
+
+- 이 프로그램이 보여 주는 거래소 매물과 시세 자료는 **Grinding Gear Games, 카카오게임즈, poe.ninja**의 것입니다. 그 자료에 대한 저작권과 그 밖의 모든 권리는 각 제공자에게 있으며, **우리에게는 아무 권리가 없습니다.**
+- 이 프로그램은 자료를 다시 배포하지 않습니다. 사용자의 PC가 제공자의 서버에서 직접 받아 화면에 보여 주며, 속도를 위해 옵션·아이템 이름 목록 같은 기본 자료만 사용자의 PC에 잠시 보관합니다.
+- **자료 제공자가 요청하면 해당 자료의 사용을 언제든지 즉시 중단합니다.** 이 경우 관련 기능은 예고 없이 동작하지 않게 되거나 삭제될 수 있습니다.
+- 제공자가 주소나 정책을 바꾸거나 접근을 막는 경우에도 같은 일이 생길 수 있습니다. 이 프로그램은 그 자료가 계속 제공된다고 보장하지 않습니다.
+- 자료 제공자께서 사용 중단을 원하시면 이 저장소의 [Issues](https://github.com/kaiserk0714/Exile-Sherpa/issues)로 알려 주세요.
 
 ## 라이선스
 [MIT License](../LICENSE). 저작권 표시와 라이선스 문구를 남기면 누구나 자유롭게 쓰고 고치고 배포할 수 있습니다. 어떤 보증도 하지 않습니다.

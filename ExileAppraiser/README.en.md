@@ -93,15 +93,25 @@ Changes per version are listed in [CHANGELOG.md](CHANGELOG.md) (Korean).
 
 ## Thanks
 
+This program exists thanks to what the people below have built and shared. Thank you.
+
 ### Community
-- **[Path of Exile Trade](https://www.pathofexile.com/trade)** (Grinding Gear Games) and **[Kakao Games trade site](https://poe.kakaogames.com/trade)** for the game and the official trade sites.
-- **[poe.ninja](https://poe.ninja)** for currency and item price data.
-- **[Awakened PoE Trade](https://github.com/SnosMe/awakened-poe-trade)** and **[Sidekick](https://github.com/Sidekick-Poe/Sidekick)**, the price-check tools that came first. They were a reference for how many trade requests to send and how. No code was taken from them.
+- **[Path of Exile Trade](https://www.pathofexile.com/trade)** (Grinding Gear Games) and **[Kakao Games trade site](https://poe.kakaogames.com/trade)**: thank you for a great game and for running trade sites anyone can use.
+- **[poe.ninja](https://poe.ninja)**: thank you for publishing currency and item price data for free. Price conversion here would not be possible without it.
+- **[Awakened PoE Trade](https://github.com/SnosMe/awakened-poe-trade)** and **[Sidekick](https://github.com/Sidekick-Poe/Sidekick)**: thank you for leading the way on price-check tools and sharing your source. We learned a lot about how many trade requests to send and how. No code was taken from them.
 
 ### Technology
-- **[Go](https://go.dev)**, the language this program is written in.
+- **[Go](https://go.dev)**: thank you to the Go team and contributors for a great language and toolchain, free for everyone. This program is written in it.
 
 None of the companies or projects above are affiliated with this program or endorse it.
+
+## Data sources and rights
+
+- The trade listings and price data this program displays belong to **Grinding Gear Games, Kakao Games and poe.ninja**. Copyright and all other rights in that data remain with each provider. **We hold no rights to it.**
+- This program does not redistribute the data. The user's PC fetches it directly from the provider's servers and displays it; only basic reference data (mod and item name lists) is kept on the user's PC for a while, for speed.
+- **If a data provider asks, we will stop using that data at any time, immediately.** Related features may then stop working or be removed without notice.
+- The same can happen if a provider changes its addresses or policies or blocks access. This program gives no guarantee that the data will remain available.
+- If you are a data provider and want this use to stop, please let us know through this repository's [Issues](https://github.com/kaiserk0714/Exile-Sherpa/issues).
 
 ## License
 [MIT License](../LICENSE).
