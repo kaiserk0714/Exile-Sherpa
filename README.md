@@ -68,7 +68,7 @@ Src/
   price/       시세 계산 (검색 진행, 예상 판매가, 매물 비교)
   ui/          화면 (panel 시세창, settings 설정 창, launcher 런처, theme 테마, tray 트레이)
   platform/    윈도우 기능 (게임 창, 단축키, 클립보드)
-  i18n/        한글 → 영어 번역
+  lang/        한글 → 영어 번역
   update/      자동 업데이트
   tests/       테스트 코드 (프로그램 동작에는 필요 없음)
   build/       빌드 도구와 아이콘

@@ -16,7 +16,7 @@ func TestTranslateAll(t *testing.T) {
 	bad := 0
 	all, _ := filepath.Glob("*.go")
 	for _, f := range all {
-		if strings.HasSuffix(f, "_test.go") || strings.Contains(f, "i18n") || strings.HasPrefix(f, "en") || strings.Contains(f, "english") || strings.Contains(f, "launcher") || strings.Contains(f, "update") {
+		if strings.HasSuffix(f, "_test.go") || strings.Contains(f, "i18n") || strings.HasPrefix(f, "lang_") || strings.HasPrefix(f, "en") || strings.Contains(f, "english") || strings.Contains(f, "launcher") || strings.Contains(f, "update") {
 			continue
 		}
 		b, _ := os.ReadFile(f)

@@ -65,7 +65,7 @@ Src/
   price/       price logic (search flow, estimate, listing comparison)
   ui/          windows (panel, settings, launcher, theme, tray)
   platform/    Windows features (game window, hotkeys, clipboard)
-  i18n/        Korean to English translation
+  lang/        Korean to English translation
   update/      self-update
   tests/       test code (not needed to run the program)
   build/       build tools and icon
