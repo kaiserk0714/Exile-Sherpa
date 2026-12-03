@@ -1,0 +1,8 @@
+*.exe
+*.syso
+*.zip
+overlay-log.txt
+overlay-settings.json
+overlay-limits.json
+*-cache.json
+*-cache-global.json
