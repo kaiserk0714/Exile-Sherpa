@@ -12,6 +12,7 @@ const (
 	stepBase   = 5000
 	optBase    = 6000
 	clickAgain = 6900
+	clickCore  = 6899
 )
 
 type step struct {
@@ -48,6 +49,8 @@ type session struct {
 	groups  []group
 	filters []Filter
 	opts    []Line
+	note    string
+	warn    string
 }
 
 var (
@@ -99,6 +102,56 @@ func (s *session) setGroup(i int, v bool) {
 
 var optTag = regexp.MustCompile(`^\[[^\]]*\] `)
 
+func isTimeless(it *Item) bool {
+	return it.Rarity == "고유" && (strings.Contains(it.Base, "무궁한 주얼") || strings.Contains(it.Base, "Timeless Jewel"))
+}
+
+func (s *session) isCore(i int) bool {
+	f := s.all[i]
+	if strings.HasPrefix(f.ID, "weapon.") {
+		return s.sel[i]
+	}
+	switch s.it.FKind[f.Key] {
+	case "fractured":
+		return true
+	case "implicit", "crafted":
+		return false
+	}
+	t := s.it.FTier[f.Key]
+	return t >= 1 && t <= 2
+}
+
+func (s *session) pickCore() bool {
+	core := make([]bool, len(s.all))
+	n := 0
+	for i := range s.all {
+		core[i] = s.isCore(s.lead(i))
+		if core[i] && !strings.HasPrefix(s.all[i].ID, "weapon.") {
+			n++
+		}
+	}
+	if n == 0 {
+		return false
+	}
+	copy(s.sel, core)
+	return true
+}
+
+func (s *session) canNarrow() bool {
+	core, other := false, false
+	for i := range s.all {
+		if strings.HasPrefix(s.all[i].ID, "weapon.") {
+			continue
+		}
+		if s.isCore(s.lead(i)) {
+			core = true
+		} else if s.sel[i] {
+			other = true
+		}
+	}
+	return core && other
+}
+
 func baitCut(ps []float64) ([]float64, bool) {
 	cut := false
 	for n := 0; n < 2 && len(ps) >= 3 && ps[0] < ps[1]*0.5 && ps[2] <= ps[1]*1.3; n++ {
@@ -140,6 +193,9 @@ func head2(t, r string) Line {
 
 func (s *session) lines() []Line {
 	out := append([]Line{}, s.head...)
+	if s.warn != "" {
+		out = append(out, L(s.warn, cWarn))
+	}
 
 	var base, old *step
 	for _, st := range s.steps {
@@ -250,6 +306,11 @@ func (s *session) lines() []Line {
 			}
 		}
 		out = append(out, ln)
+
+		if i == 0 && !st.old && len(s.all) > 0 && !s.changed() && s.canNarrow() &&
+			((st.state == 2 && st.total == 0) || (st.state == 3 && len(st.ls) == 0)) {
+			out = append(out, Line{Text: " 핵심 옵션만으로 다시 찾기 (T1~T2·분열)", Color: cHead, Bold: true, Right: "▶", RColor: cHead, Click: clickCore})
+		}
 	}
 	if len(s.all) > 0 {
 		total, on := s.optCount()
@@ -275,6 +336,9 @@ func (s *session) lines() []Line {
 				}
 			}
 			out = append(out, ln)
+		}
+		if s.note != "" && !s.changed() {
+			out = append(out, L(s.note, cHead))
 		}
 		switch {
 		case on == 0:
@@ -497,6 +561,18 @@ func flowClick(c int, show func([]Line)) (int, bool) {
 		s.setGroup(c-optBase, !s.sel[s.lead(c-optBase)])
 		show(s.lines())
 		return 0, true
+	case c == clickCore:
+		s.editCommit()
+		if s.pickCore() {
+			s.note = " ※ 핵심 옵션(T1~T2·분열)만으로 검색함"
+			s.buildSteps()
+			if len(s.steps) > 0 {
+				s.run(0, show)
+				return 0, true
+			}
+		}
+		show(s.lines())
+		return 0, true
 	case c == clickAgain:
 		s.buildSteps()
 		if len(s.steps) == 0 {
@@ -648,6 +724,14 @@ func priceCheck(text string, show func([]Line)) {
 			s.sel[i] = s.sel[s.lead(i)]
 		}
 		s.pickWeapon(dps)
+
+		if _, on := s.optCount(); on >= 6 && !viscera && s.canNarrow() && s.pickCore() {
+			_, left := s.optCount()
+			s.note = fmt.Sprintf(" ※ 옵션이 꽉 찬 아이템이라 핵심 옵션(T1~T2·분열) %d개만으로 검색함", left)
+		}
+		if isTimeless(it) {
+			s.warn = "※ 무궁한 주얼은 시드 값에 따라 가격이 크게 달라 예상가를 믿기 어렵습니다. 거래소에서 직접 확인하세요."
+		}
 	default:
 		fail("이 버전은 희귀·마법·고유 장비만 검색합니다.")
 		return

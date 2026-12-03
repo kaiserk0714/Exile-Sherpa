@@ -37,6 +37,8 @@ It is not affiliated with Kakao Games either. Use it at your own risk.
 - The ticked mods and their values (min–max), item slot, rarity
 - **Corrupted or not**: only listings in the same state as your item.
 - **Weapon DPS**: computed from the item text (physical damage, elemental damage, attacks per second). A weapon with good damage mods is searched by physical or elemental DPS (whichever is higher) instead of those mods.
+- **Full items**: when 6 or more mods would be ticked, only the core mods (T1–T2 and fractured) are searched, because almost nothing matches all of them. You can change the ticks yourself.
+- **Timeless Jewels**: the price depends heavily on the seed, so the estimate is unreliable. A warning line is shown; check the trade site yourself.
 - Not included: base type and defence values, item level, influence, sockets and links. Real prices can differ because of these.
 
 ## What the program does not do
