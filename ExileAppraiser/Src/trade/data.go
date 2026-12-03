@@ -133,7 +133,17 @@ func loadLeague() error {
 	if err := json.Unmarshal(b, &d); err != nil || len(d.Result) == 0 {
 		return fmt.Errorf("리그 목록을 읽지 못함")
 	}
-	league = d.Result[0].ID
+	leagues = nil
+	for _, r := range d.Result {
+		leagues = append(leagues, r.ID)
+	}
+
+	league = leagues[0]
+	for _, l := range leagues {
+		if l == cfg.League {
+			league = l
+		}
+	}
 	return nil
 }
 

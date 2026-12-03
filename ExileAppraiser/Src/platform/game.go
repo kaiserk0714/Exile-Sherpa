@@ -146,7 +146,7 @@ func gameInfo() string {
 	if n == "" {
 		n = "Path of Exile"
 	}
-	return n + " (PID " + itoa(int(gamePid)) + ")"
+	return n
 }
 
 func itoa(n int) string {

@@ -27,6 +27,7 @@ type config struct {
 	PosX        int32  `json:"posX"`
 	PosY        int32  `json:"posY"`
 
+	League      string     `json:"league,omitempty"`
 	UpdateTried string     `json:"updateTried,omitempty"`
 	Limits      *limitFile `json:"limits,omitempty"`
 }

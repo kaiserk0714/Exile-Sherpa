@@ -39,7 +39,7 @@ func initSettings(inst uintptr) {
 	ctl("STATIC", "색상 테마", 0, lx, y+4, 140, 22, 0)
 
 	cThemeBtn = ctl("BUTTON", "", 0x00010000|0x000B, cx, y, cw, 28, idTheme)
-	hint("누르면 테마 10가지를 미리 보고 고를 수 있습니다", cx, y+34, cw)
+	hint("누르면 테마 10가지 중에서 고릅니다", cx, y+34, cw)
 	y += 64
 	ctl("STATIC", "서버", 0, lx, y+4, 140, 22, 0)
 	cServer = comboBox(cx, y, cw, []string{"카카오 (한글 클라이언트)", "글로벌 (영어 클라이언트)"})
@@ -63,13 +63,15 @@ func initSettings(inst uintptr) {
 	cRatio = comboBox(cx, y, cw, rs)
 	y += 42
 	ctl("STATIC", "패널이 뜨는 자리", 0, lx, y+4, 140, 22, 0)
-	cPos = comboBox(cx, y, cw, []string{"끌어 둔 자리 기억 (끌기 전에는 마우스 옆)", "항상 마우스 옆"})
+	cPos = comboBox(cx, y, cw, []string{"끌어 둔 자리 기억 (처음엔 마우스 옆)", "항상 마우스 옆"})
 	y += 42
 	ctl("STATIC", "판매자 범위", 0, lx, y+4, 140, 22, 0)
 	cSeller = comboBox(cx, y, cw, []string{"즉시 구입 가능한 매물만 (상점 등록)", "전체 (창고 등록·오프라인 포함)", "접속 중인 판매자만"})
 	y += 42
-	ctl("STATIC", "검색 깊이", 0, lx, y+4, 140, 22, 0)
-	cDeep = comboBox(cx, y, cw, []string{"절약 (비슷한 매물 5건이면 멈춤)", "깊게 (세 단계 모두, 요청 많음)"})
+	ctl("STATIC", "리그", 0, lx, y+4, 140, 22, 0)
+
+	cLeague = comboBox(cx, y, cw, nil)
+	delete(comboItems, cLeague)
 	y += 42
 	ctl("STATIC", "자동 검색 티어", 0, lx, y+4, 140, 22, 0)
 	cTier = comboBox(cx, y, cw, []string{"T1만 자동 체크", "T1~T2 자동 체크", "T1~T3 자동 체크", "T1~T4 자동 체크", "T1~T5 자동 체크", "전부 자동 체크 (티어 무관)"})
@@ -77,8 +79,9 @@ func initSettings(inst uintptr) {
 	ctl("STATIC", "내 계정 이름", 0, lx, y+4, 140, 22, 0)
 
 	cAcct = ctl("EDIT", "", 0x00800000|0x00010000|0x0080, cx, y, cw, 28, 0)
-	hint("적어 두면 내가 올린 매물은 시세에서 뺍니다", cx, y+32, cw)
-	hint("이 창을 닫아도 프로그램은 꺼지지 않고 트레이(시계 옆 아이콘)에서 계속 실행됩니다", lx, int(footY)-28, int(setCW)-36)
+	hint("아이디#넘버 형식으로 입력 (예: 아이디#1234)", cx, y+32, cw)
+	hint("사용자 등록 매물은 검색에서 제외됩니다.", cx, y+52, cw)
+	hint("닫아도 꺼지지 않고 트레이(시계 옆 아이콘)에 남습니다", lx, int(footY)-28, int(setCW)-36)
 
 	by := int(footY) + 15
 	ctl("BUTTON", "프로그램 끄기", 0x00010000|0x000B, lx, by, 130, 36, idQuit)
@@ -140,11 +143,6 @@ func openSettings() {
 		si = 0
 	}
 	pSendMessage.Call(cSeller, 0x014E, uintptr(si), 0)
-	di := 0
-	if cfg.Deep {
-		di = 1
-	}
-	pSendMessage.Call(cDeep, 0x014E, uintptr(di), 0)
 	hotOn = false
 	unregHot()
 	setVisible = true
@@ -201,8 +199,9 @@ func saveSettings() {
 	if i, _, _ := pSendMessage.Call(cSeller, 0x0147, 0, 0); i <= 2 {
 		cfg.Seller = int(i)
 	}
-	if i, _, _ := pSendMessage.Call(cDeep, 0x0147, 0, 0); i == 0 || i == 1 {
-		cfg.Deep = i == 1
+	newLeague := league
+	if i, _, _ := pSendMessage.Call(cLeague, 0x0147, 0, 0); int(i) >= 0 && int(i) < len(leagues) {
+		newLeague = leagues[i]
 	}
 	var ab [128]uint16
 	user32.NewProc("GetWindowTextW").Call(cAcct, uintptr(unsafe.Pointer(&ab[0])), 128)
@@ -218,9 +217,13 @@ func saveSettings() {
 	if i, _, _ := pSendMessage.Call(cServer, 0x0147, 0, 0); i == 0 || i == 1 {
 		cfg.Server = int(i)
 	}
+	leagueChanged := newLeague != league
+	if leagueChanged {
+		cfg.League = newLeague
+	}
 	saveCfg()
 	closeSettings()
-	if cfg.Server != oldServer {
+	if cfg.Server != oldServer || leagueChanged {
 		setServer()
 		reloadData()
 	}
@@ -295,4 +298,5 @@ func refreshSetInfo() {
 	}
 	info := fmt.Sprintf("버전 %s · %s\r\n게임: %s\r\n거래소 상태: %s · 리그: %s\r\n환율: %s", version, serverName(), gameInfo(), st, league, rate)
 	pSetWindowText.Call(cInfo, uintptr(unsafe.Pointer(u16(tr(info)))))
+	fillLeagues()
 }

@@ -27,7 +27,7 @@ var (
 	cRatio     uintptr
 	cPos       uintptr
 	cSeller    uintptr
-	cDeep      uintptr
+	cLeague    uintptr
 )
 
 var closeKeys = []uint32{0x20, 0x1B, 0x09, 0xC0}
@@ -65,6 +65,27 @@ func relabelSettings() {
 		pSendMessage.Call(h, 0x014E, sel, 0)
 	}
 	themeLabel()
+	fillLeagues()
+}
+
+func fillLeagues() {
+	if cLeague == 0 {
+		return
+	}
+	pSendMessage.Call(cLeague, 0x014B, 0, 0)
+	if len(leagues) == 0 {
+		pSendMessage.Call(cLeague, 0x0143, 0, uintptr(unsafe.Pointer(u16(tr("자료를 받는 중…")))))
+		pSendMessage.Call(cLeague, 0x014E, 0, 0)
+		return
+	}
+	sel := 0
+	for i, l := range leagues {
+		pSendMessage.Call(cLeague, 0x0143, 0, uintptr(unsafe.Pointer(u16(l))))
+		if l == league {
+			sel = i
+		}
+	}
+	pSendMessage.Call(cLeague, 0x014E, uintptr(sel), 0)
 }
 
 var (
