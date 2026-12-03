@@ -2,10 +2,14 @@
 
 **한국어** | [English](README.en.md)
 
+[내려받기](#내려받기) · [동작 방식](#이-프로그램이-하는-일-정확한-동작) · [하지 않는 일](#이-프로그램이-하지-않는-일) · [감사한 분들](#감사한-분들) · [라이선스](#라이선스)
+
 Path of Exile 1에서 아이템 위에 마우스를 올리고 단축키를 누르면, 거래소의 비슷한 매물 가격을 게임 화면 옆에 보여 주는 시세 확인 프로그램입니다. 내 아이템을 얼마에 팔지 정하는 용도로 만들었습니다.
 
 **This product isn't affiliated with or endorsed by Grinding Gear Games in any way.**
-이 프로그램은 Grinding Gear Games, 카카오게임즈와 무관하며 승인이나 보증을 받지 않았습니다. 사용에 따른 책임은 사용자에게 있습니다.
+**이 제품은 어떤 식으로도 Grinding Gear Games와 제휴하지 않았으며 Grinding Gear Games의 보증을 받지 않았습니다.**
+
+카카오게임즈와도 제휴하거나 보증받지 않았습니다. 사용에 따른 책임은 사용자에게 있습니다.
 
 ## 내려받기
 - **[Exile Appraiser.exe 내려받기](https://github.com/kaiserk0714/Trade_poe_Exile_Appraiser/raw/main/Download/Exile%20Appraiser.exe)** (최신 버전, 설치 없이 실행)
@@ -60,12 +64,6 @@ Path of Exile 1에서 아이템 위에 마우스를 올리고 단축키를 누�
 - `poe.ninja` — 화폐·아이템 시세
 - `api.github.com`, `github.com` — 새 버전 확인과 받기
 
-## 라이선스
-[MIT License](LICENSE). 저작권 표시와 라이선스 문구를 남기면 누구나 자유롭게 쓰고 고치고 배포할 수 있습니다. 어떤 보증도 하지 않습니다.
-
-## 제작
-Jimmy's art space
-
 ## 소스 폴더 구조
 ```
 Src/
@@ -93,3 +91,27 @@ python Src/build/build.py
 저장소 맨 위에 `Exile Appraiser.exe`가 만들어집니다. 윈도우에서는 `Src/build/build.bat`을 더블클릭해도 됩니다.
 
 버전별 바뀐 내용은 [CHANGELOG.md](CHANGELOG.md)에 있습니다.
+
+## 감사한 분들
+
+### 커뮤니티
+- **[Path of Exile 거래소](https://www.pathofexile.com/trade)** (Grinding Gear Games), **[카카오게임즈 거래소](https://poe.kakaogames.com/trade)**: 게임과 공식 거래소를 만들고 운영합니다.
+- **[poe.ninja](https://poe.ninja)**: 화폐와 아이템 시세 자료를 제공합니다.
+- **[Awakened PoE Trade](https://github.com/SnosMe/awakened-poe-trade)**, **[Sidekick](https://github.com/Sidekick-Poe/Sidekick)**: 먼저 길을 낸 시세 확인 도구들입니다. 거래소 요청을 얼마나, 어떻게 보내야 하는지 참고했습니다. 코드를 가져다 쓰지는 않았습니다.
+
+### 기술
+- **[Go](https://go.dev)**: 이 프로그램을 만든 언어입니다.
+
+위 회사와 프로젝트는 이 프로그램과 관계가 없으며, 이 프로그램을 승인하거나 보증하지 않습니다.
+
+## 라이선스
+[MIT License](LICENSE). 저작권 표시와 라이선스 문구를 남기면 누구나 자유롭게 쓰고 고치고 배포할 수 있습니다. 어떤 보증도 하지 않습니다.
+
+실행 파일에 포함된 다른 소프트웨어의 라이선스는 [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)에 있습니다.
+
+## 제작
+Jimmy's art space
+
+---
+**This product isn't affiliated with or endorsed by Grinding Gear Games in any way.**
+**이 제품은 어떤 식으로도 Grinding Gear Games와 제휴하지 않았으며 Grinding Gear Games의 보증을 받지 않았습니다.**

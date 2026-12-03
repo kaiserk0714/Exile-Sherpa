@@ -2,6 +2,8 @@
 
 [한국어](README.md) | **English**
 
+[Download](#download) · [How it works](#what-the-program-does-exactly) · [What it does not do](#what-the-program-does-not-do) · [Thanks](#thanks) · [License](#license)
+
 A price-check overlay for Path of Exile 1. Hover an item, press a hotkey, and the prices of similar listings on the trade site appear next to the game. It is built for deciding what to sell your own item for.
 
 **This product isn't affiliated with or endorsed by Grinding Gear Games in any way.**
@@ -88,8 +90,25 @@ python Src/build/build.py
 
 Changes per version are listed in [CHANGELOG.md](CHANGELOG.md) (Korean).
 
+## Thanks
+
+### Community
+- **[Path of Exile Trade](https://www.pathofexile.com/trade)** (Grinding Gear Games) and **[Kakao Games trade site](https://poe.kakaogames.com/trade)** for the game and the official trade sites.
+- **[poe.ninja](https://poe.ninja)** for currency and item price data.
+- **[Awakened PoE Trade](https://github.com/SnosMe/awakened-poe-trade)** and **[Sidekick](https://github.com/Sidekick-Poe/Sidekick)**, the price-check tools that came first. They were a reference for how many trade requests to send and how. No code was taken from them.
+
+### Technology
+- **[Go](https://go.dev)**, the language this program is written in.
+
+None of the companies or projects above are affiliated with this program or endorse it.
+
 ## License
 [MIT License](LICENSE).
 
+Licenses of other software included in the executable are listed in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+
 ## Author
 Jimmy's art space
+
+---
+**This product isn't affiliated with or endorsed by Grinding Gear Games in any way.**

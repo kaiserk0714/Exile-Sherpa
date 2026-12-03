@@ -55,8 +55,8 @@ func lchPaint(h uintptr) {
 
 	y := lchCard2[3] + 14
 	if !english() {
-		lchRaw(dc, 18, y, "이 프로그램은 Grinding Gear Games와 무관하며")
-		lchRaw(dc, 18, y+17, "승인이나 보증을 받지 않았습니다.")
+		lchRaw(dc, 18, y, "이 제품은 어떤 식으로도 Grinding Gear Games와")
+		lchRaw(dc, 18, y+17, "제휴하지 않았으며 보증을 받지 않았습니다.")
 		y += 40
 	}
 	lchRaw(dc, 18, y, "This product isn't affiliated with or endorsed by")
