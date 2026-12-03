@@ -134,3 +134,15 @@ func TestBaitCut(t *testing.T) {
 		}
 	}
 }
+
+func TestFoulbornUnique(t *testing.T) {
+	it := &Item{Rarity: "고유", Name: "삿된 군주의 가죽", Base: "단순한 로브", Class: "갑옷"}
+	q := string(buildQuery(it, nil, 0))
+	if !strings.Contains(q, `"name":"군주의 가죽"`) || !strings.Contains(q, `"mutated":{"option":"true"}`) {
+		t.Fatalf("삿된 고유 조건이 틀림: %s", q)
+	}
+	it.Name = "군주의 가죽"
+	if q = string(buildQuery(it, nil, 0)); !strings.Contains(q, `"mutated":{"option":"false"}`) {
+		t.Fatalf("보통 고유인데 삿된 매물을 빼지 않음: %s", q)
+	}
+}

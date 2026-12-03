@@ -1,13 +1,14 @@
-업데이트 반영: 2026/12/03 08:57 GMT
+업데이트 반영: 2026/12/03 09:02 GMT
 
 ## 한국어
 
 **[업데이트 - 추가]**
-- none
+- 삿된 고유 아이템 검색 지원: 거래소의 "삿된 아이템" 조건으로 같은 삿된 고유만 찾음. 삿된 고유 속성 줄은 [삿된]으로 표시
 
 **[업데이트 - 변경]**
-- 같은 종류의 옵션이 접두·접미 여러 개에 있어도 한 줄로 합치지 않고, 복사해 온 그대로 접두·접미마다 따로 표시 (예: "방어도 +20 + 방어도 +77" → 두 줄). 자동 체크도 줄마다 그 줄의 등급으로 판단
-- "능력치 요구사항 18% 감소"처럼 감소로 적힌 옵션이 "검색에 못 넣은 줄"로 빠지던 것을 옵션 목록에 넣음 (수치 조건 없이 그 옵션이 있는 매물로 검색)
+- 삿된 고유를 검색하면 "거래소가 검색 조건을 거부했습니다 (400)"가 뜨던 문제 해결 (게임 이름의 "삿된"을 그대로 거래소에 보내던 것이 원인)
+- "원소 및 카오스 저항 50% 증가"처럼 거래소에는 반대말(감소)로만 등록된 옵션이 "검색에 못 넣은 줄"로 빠지던 것을 옵션 목록에 넣음 (수치 조건 없이 그 옵션이 있는 매물로 검색)
+- 보통 고유 아이템을 검색할 때는 삿된 매물을 제외
 
 **[업데이트 - 삭제]**
 - none
@@ -17,11 +18,12 @@
 ## English
 
 **[Update - Add]**
-- none
+- Foulborn unique items are supported: searched with the trade site's "Foulborn Item" filter so only the same kind is found. Foulborn unique mods are tagged [Foulborn]
 
 **[Update - Change]**
-- Mods of the same kind on different prefixes/suffixes are no longer merged into one row; each affix is shown as copied (e.g. "+20 to Armour + +77 to Armour" is now two rows). Auto-tick uses each row's own tier
-- Mods written as "reduced" (e.g. "18% reduced Attribute Requirements") used to be left out as unsearchable; they are now listed (searched as "has this mod", without a value)
+- Fixed "the trade site rejected the search (400)" on Foulborn uniques (the in-game name with "Foulborn" was sent as is)
+- Mods the trade site lists only with the opposite wording (increased vs reduced) used to be left out as unsearchable; they are now listed (searched as "has this mod", without a value)
+- Searches for ordinary uniques now exclude Foulborn listings
 
 **[Update - Delete]**
 - none

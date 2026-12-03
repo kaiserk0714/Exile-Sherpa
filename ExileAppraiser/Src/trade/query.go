@@ -36,7 +36,7 @@ func buildQuery(it *Item, fl []Filter, k int, desc ...bool) []byte {
 			q["type"] = it.Base
 		}
 		if it.Rarity == "고유" && it.Name != "" {
-			q["name"] = it.Name
+			q["name"] = tradeName(it.Name)
 		}
 		fs := map[string]any{}
 		mf := map[string]any{}
@@ -67,7 +67,7 @@ func buildQuery(it *Item, fl []Filter, k int, desc ...bool) []byte {
 	}
 	if it.Rarity == "고유" {
 		if it.Name != "" {
-			q["name"] = it.Name
+			q["name"] = tradeName(it.Name)
 		}
 
 		if it.BaseKnown && !it.NoType {
@@ -77,6 +77,12 @@ func buildQuery(it *Item, fl []Filter, k int, desc ...bool) []byte {
 			}
 		}
 		tf["rarity"] = map[string]any{"option": "unique"}
+
+		mut := "false"
+		if isMutated(it.Name) {
+			mut = "true"
+		}
+		misc["mutated"] = map[string]any{"option": mut}
 	} else {
 		if c := category(it.Class); c != "" {
 			tf["category"] = map[string]any{"option": c}
@@ -156,4 +162,12 @@ func buildQuery(it *Item, fl []Filter, k int, desc ...bool) []byte {
 	}
 	b, _ := json.Marshal(map[string]any{"query": q, "sort": map[string]any{"price": dir}})
 	return b
+}
+
+func isMutated(name string) bool {
+	return strings.HasPrefix(name, "삿된 ") || strings.HasPrefix(name, "Foulborn ")
+}
+
+func tradeName(name string) string {
+	return strings.TrimPrefix(strings.TrimPrefix(name, "삿된 "), "Foulborn ")
 }

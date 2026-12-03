@@ -210,6 +210,9 @@ func parseItem(text string) *Item {
 				if len(f) > 1 {
 					hTier = f[1]
 				}
+				if hTag == "" && (strings.Contains(ln, "삿된") || strings.Contains(ln, "Foulborn")) {
+					hTag = "삿된"
+				}
 				continue
 			}
 			ln = strings.TrimSpace(tailRe.ReplaceAllString(rangeRe.ReplaceAllString(ln, ""), ""))
@@ -355,7 +358,7 @@ func parseItem(text string) *Item {
 		e, ok := lookup(m.kind, key, local)
 		neg := false
 		if !ok {
-			for _, p := range [][2]string{{"감소", "증가"}, {"reduced", "increased"}} {
+			for _, p := range [][2]string{{"감소", "증가"}, {"증가", "감소"}, {"reduced", "increased"}, {"increased", "reduced"}} {
 				if strings.Contains(key, p[0]) {
 					if e, ok = lookup(m.kind, strings.Replace(key, p[0], p[1], 1), local); ok {
 						neg = true
