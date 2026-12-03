@@ -1,0 +1,17 @@
+package main
+
+import (
+	"net/http"
+	"sync"
+	"time"
+)
+
+var (
+	exeDir   = "."
+	league   = ""
+	logMu    sync.Mutex
+	client   = &http.Client{Timeout: 20 * time.Second}
+	statMap  = map[string]map[string]statEntry{}
+	statLoc  = map[string]map[string]statEntry{}
+	statsErr error
+)

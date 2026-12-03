@@ -1,5 +1,7 @@
 # Exile Appraiser
 
+**한국어** | [English](README.en.md)
+
 Path of Exile 1에서 아이템 위에 마우스를 올리고 단축키를 누르면, 거래소의 비슷한 매물 가격을 게임 화면 옆에 보여 주는 시세 확인 프로그램입니다. 내 아이템을 얼마에 팔지 정하는 용도로 만들었습니다.
 
 **This product isn't affiliated with or endorsed by Grinding Gear Games in any way.**
@@ -56,14 +58,30 @@ Path of Exile 1에서 아이템 위에 마우스를 올리고 단축키를 누�
 ## 제작
 Jimmy's art space
 
+## 소스 폴더 구조
+```
+Src/
+  main.go      프로그램 시작점
+  app/         설정, 버전, 로그
+  item/        아이템 글자 해석
+  trade/       거래소 통신 (요청, 요청 제한, 검색, 시세)
+  price/       시세 계산 (검색 진행, 예상 판매가, 매물 비교)
+  ui/          화면 (panel 시세창, settings 설정 창, launcher 런처, theme 테마, tray 트레이)
+  platform/    윈도우 기능 (게임 창, 단축키, 클립보드)
+  i18n/        한글 → 영어 번역
+  update/      자동 업데이트
+  tests/       테스트 코드 (프로그램 동작에는 필요 없음)
+  build/       빌드 도구와 아이콘
+```
+폴더는 보기 좋게 나눈 것이고, 모든 파일은 하나의 Go 패키지(`package main`)입니다. 그래서 `go build`를 폴더에서 바로 실행하지 않고, 빌드 도구가 파일을 한곳에 모은 뒤 빌드합니다.
+
 ## 직접 빌드하기
-Go 1.21 이상이 필요합니다. 윈도우용 exe는 다른 운영체제에서도 만들 수 있습니다.
+Go 1.21 이상과 Python 3(Pillow 포함)이 필요합니다.
 
 ```
-python gen_res.py            # exe 속성(버전 정보) 파일 생성
-set GOOS=windows
-set GOARCH=amd64
-go build -ldflags "-H windowsgui -s -w" -o "Exile Appraiser.exe" .
+python Src/build/build.py
 ```
+
+저장소 맨 위에 `Exile Appraiser.exe`가 만들어집니다. 윈도우에서는 `Src/build/build.bat`을 더블클릭해도 됩니다.
 
 버전별 바뀐 내용은 [CHANGELOG.md](CHANGELOG.md)에 있습니다.

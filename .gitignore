@@ -1,6 +1,7 @@
 *.exe
 *.syso
 *.zip
+.build/
 overlay-log.txt
 overlay-settings.json
 overlay-limits.json
