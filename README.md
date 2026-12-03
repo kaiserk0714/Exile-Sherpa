@@ -1,117 +1,35 @@
-# Exile Appraiser
+# Exile Sherpa
 
 **한국어** | [English](README.en.md)
 
-[내려받기](#내려받기) · [동작 방식](#이-프로그램이-하는-일-정확한-동작) · [하지 않는 일](#이-프로그램이-하지-않는-일) · [감사한 분들](#감사한-분들) · [라이선스](#라이선스)
-
-Path of Exile 1에서 아이템 위에 마우스를 올리고 단축키를 누르면, 거래소의 비슷한 매물 가격을 게임 화면 옆에 보여 주는 시세 확인 프로그램입니다. 내 아이템을 얼마에 팔지 정하는 용도로 만들었습니다.
+Path of Exile을 처음 하는 사람도 어려움 없이 쓸 수 있게 만든 도구 모음입니다. 셰르파가 산을 같이 올라 주듯, 복잡한 설정 없이 바로 쓸 수 있는 것을 목표로 합니다.
 
 **This product isn't affiliated with or endorsed by Grinding Gear Games in any way.**
+
 **이 제품은 어떤 식으로도 Grinding Gear Games와 제휴하지 않았으며 Grinding Gear Games의 보증을 받지 않았습니다.**
 
-카카오게임즈와도 제휴하거나 보증받지 않았습니다. 사용에 따른 책임은 사용자에게 있습니다.
+## 도구
 
-## 내려받기
-- **[Exile Appraiser.exe 내려받기](https://github.com/kaiserk0714/Trade_poe_Exile_Appraiser/raw/main/Download/Exile%20Appraiser.exe)** (최신 버전, 설치 없이 실행)
-- 저장소의 [Download](Download) 폴더에 같은 파일이 있습니다. 지난 버전은 [Releases](https://github.com/kaiserk0714/Trade_poe_Exile_Appraiser/releases)에서 받을 수 있습니다.
-- 서명이 없는 프로그램이라 처음 실행할 때 윈도우가 경고를 띄울 수 있습니다.
+| 도구 | 하는 일 | 상태 |
+|---|---|---|
+| **[Exile Appraiser](ExileAppraiser/README.md)** | 아이템 위에서 단축키를 누르면 거래소 시세와 예상 판매가를 게임 옆에 보여 줍니다 | 사용 가능 · [내려받기](https://github.com/kaiserk0714/Exile-Sherpa/raw/main/ExileAppraiser/Download/Exile%20Appraiser.exe) |
+| **[Exile Sifter](ExileSifter/README.md)** | 초보자용 아이템 필터 에디터 | 준비 중 |
 
-## 이 프로그램이 하는 일 (정확한 동작)
-
-### 단축키를 눌렀을 때 (기본 Ctrl+D)
-1. 게임 창에 아이템 복사 키(Ctrl+C)를 **한 번** 보냅니다. 게임이 원래 제공하는 "아이템 글자 복사" 기능입니다.
-2. 클립보드에 복사된 아이템 글자를 **한 번** 읽습니다.
-3. 거래소에 **검색 한 번**을 보내고, 매물이 있으면 가장 싼 10건의 **가격 받기 한 번**을 이어서 보냅니다. 공식 거래소 사이트에서 검색 버튼을 한 번 누른 것과 같은 단위입니다.
-4. 결과(내 옵션 기준 최저가, 예상 판매가)를 화면에 보여 줍니다.
-
-### 그 밖의 요청은 사용자가 누를 때만
-- 옵션 체크를 바꾸거나 최소~최대 수치를 고친 뒤 **"체크한 옵션으로 검색" 줄을 눌렀을 때** 검색 한 번 + 가격 받기 한 번
-- **"하루 넘게 안 팔린 매물 확인" 줄을 눌렀을 때** 검색 한 번 + 가격 받기 한 번
-- 옵션 체크, 숫자 입력, 매물 비교표 열기, 다음 매물 보기는 거래소에 아무것도 보내지 않습니다.
-- 같은 아이템은 10분 동안 다시 검색하지 않고 받아 둔 결과를 보여 줍니다.
-
-### 프로그램을 켤 때
-- 거래소의 옵션 목록, 아이템 목록, 리그 이름을 받습니다(하루에 한 번, 이후에는 저장해 둔 파일 사용).
-- poe.ninja에서 화폐 시세를 받습니다.
-- 이 저장소의 최신 릴리스 버전을 확인하고, 새 버전이 있으면 업데이트할지 묻습니다.
-
-## 이 프로그램이 하지 않는 일
-- **자동 반복 없음**: 타이머나 화면 인식으로 스스로 검색하지 않습니다. 모든 거래소 요청은 사용자의 키 입력이나 클릭 한 번에서 시작합니다.
-- **거래 자동화 없음**: 귓말 보내기, 파티 초대, 거래 요청, 구매, 은신처 이동을 하지 않습니다. 구매가 필요하면 "거래소에서 이 검색 열기"로 공식 거래소 페이지를 브라우저에 열 뿐입니다.
-- **게임 메모리·게임 파일 접근 없음**: 게임 프로세스의 메모리나 게임 파일을 읽거나 고치지 않습니다. 게임 창의 위치와 프로세스 이름만 확인합니다.
-- **로그인 정보 사용 없음**: 계정 로그인, 쿠키(POESESSID), 비밀번호를 쓰지 않습니다.
-- **마우스 조작 없음**: 마우스 위치를 옮기거나 대신 클릭하지 않습니다.
-
-## 알아 둘 점
-- **거래소 조회 방식**: 공식 거래소 웹사이트가 쓰는 검색 주소(`/api/trade/search`, `/api/trade/fetch`, `/api/trade/exchange`, `/api/trade/data/*`)를 사용합니다. 이 주소들은 Grinding Gear Games의 공식 개발자 문서에 실린 API가 아닙니다. 다른 시세 확인 도구들과 같은 방식이지만, GGG가 허용을 보장한 것은 아닙니다.
-- **요청 제한 준수**: 거래소가 응답에 알려 주는 요청 한도를 읽고 그 안에서만 보냅니다. 한도에 가까우면 기다리거나 보내지 않습니다. 이 한도는 같은 인터넷 주소의 브라우저 거래소 검색과 함께 셉니다.
-- **키 가로채기**: 시세 창이 떠 있는 동안 닫기 키(기본 스페이스)는 게임으로 넘어가지 않습니다. 숫자 칸에 입력하는 동안에는 숫자·소수점·백스페이스·Enter·Esc도 게임으로 넘어가지 않습니다. 입력을 끝내거나 창을 닫으면 원래대로 돌아갑니다.
-- **관리자 권한**: 게임이 관리자 권한으로 실행되는 경우에도 단축키와 복사 키가 동작하도록 관리자 권한으로 실행합니다.
-- **지원 범위**: Path of Exile 1의 카카오 한글판(poe.kakaogames.com)과 글로벌 영어판(pathofexile.com). Path of Exile 2는 아직 지원하지 않습니다.
-
-## 프로그램이 만드는 파일 (exe와 같은 폴더)
-| 파일 | 내용 |
-|---|---|
-| `overlay-settings.json` | 설정 (단축키, 테마, 서버, 계정 이름 등) |
-| `overlay-log.txt` | 동작 기록. **복사한 아이템 글자가 그대로 적힙니다** (메모에 적은 가격 포함) |
-| `stats-cache.json`, `items-cache.json`, `static-cache.json` | 거래소에서 받은 옵션·아이템 목록 |
-| `overlay-limits.json` | 요청 한도 기록 |
-
-이 파일들은 내 컴퓨터에만 저장되고 어디에도 보내지 않습니다.
-
-## 외부 접속 대상
-- `poe.kakaogames.com` 또는 `www.pathofexile.com` — 거래소 조회
-- `poe.ninja` — 화폐·아이템 시세
-- `api.github.com`, `github.com` — 새 버전 확인과 받기
-
-## 소스 폴더 구조
+## 폴더 구조
 ```
-Src/
-  main.go      프로그램 시작점
-  app/         설정, 버전, 로그
-  item/        아이템 글자 해석
-  trade/       거래소 통신 (요청, 요청 제한, 검색, 시세)
-  price/       시세 계산 (검색 진행, 예상 판매가, 매물 비교)
-  ui/          화면 (panel 시세창, settings 설정 창, launcher 런처, theme 테마, tray 트레이)
-  platform/    윈도우 기능 (게임 창, 단축키, 클립보드)
-  lang/        한글 → 영어 번역
-  update/      자동 업데이트
-  tests/       테스트 코드 (프로그램 동작에는 필요 없음)
-  build/       빌드 도구와 아이콘
+ExileAppraiser/   시세 확인 프로그램 (README, 바뀐 내용, Download, Src)
+ExileSifter/      아이템 필터 에디터 (준비 중)
 ```
-폴더는 보기 좋게 나눈 것이고, 모든 파일은 하나의 Go 패키지(`package main`)입니다. 그래서 `go build`를 폴더에서 바로 실행하지 않고, 빌드 도구가 파일을 한곳에 모은 뒤 빌드합니다.
+도구마다 자기 폴더가 있고, 소스는 그 안의 `Src` 폴더에 있습니다.
 
-## 직접 빌드하기
-Go 1.21 이상과 Python 3(Pillow 포함)이 필요합니다.
-
-```
-python Src/build/build.py
-```
-
-저장소 맨 위에 `Exile Appraiser.exe`가 만들어집니다. 윈도우에서는 `Src/build/build.bat`을 더블클릭해도 됩니다.
-
-버전별 바뀐 내용은 [CHANGELOG.md](CHANGELOG.md)에 있습니다.
+## 지원 운영체제
+윈도우만 지원합니다. 다른 운영체제용으로 만들고 싶다면 이 저장소의 소스를 자유롭게 가져다 쓰면 됩니다.
 
 ## 감사한 분들
-
-### 커뮤니티
-- **[Path of Exile 거래소](https://www.pathofexile.com/trade)** (Grinding Gear Games), **[카카오게임즈 거래소](https://poe.kakaogames.com/trade)**: 게임과 공식 거래소를 만들고 운영합니다.
-- **[poe.ninja](https://poe.ninja)**: 화폐와 아이템 시세 자료를 제공합니다.
-- **[Awakened PoE Trade](https://github.com/SnosMe/awakened-poe-trade)**, **[Sidekick](https://github.com/Sidekick-Poe/Sidekick)**: 먼저 길을 낸 시세 확인 도구들입니다. 거래소 요청을 얼마나, 어떻게 보내야 하는지 참고했습니다. 코드를 가져다 쓰지는 않았습니다.
-
-### 기술
-- **[Go](https://go.dev)**: 이 프로그램을 만든 언어입니다.
-
-위 회사와 프로젝트는 이 프로그램과 관계가 없으며, 이 프로그램을 승인하거나 보증하지 않습니다.
+도구별 README의 "감사한 분들" 항목에 적었습니다. [Exile Appraiser](ExileAppraiser/README.md#감사한-분들)
 
 ## 라이선스
-[MIT License](LICENSE). 저작권 표시와 라이선스 문구를 남기면 누구나 자유롭게 쓰고 고치고 배포할 수 있습니다. 어떤 보증도 하지 않습니다.
-
-실행 파일에 포함된 다른 소프트웨어의 라이선스는 [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)에 있습니다.
+[MIT License](LICENSE). 포함된 다른 소프트웨어의 라이선스는 [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)에 있습니다.
 
 ## 제작
 Jimmy's art space
-
----
-**This product isn't affiliated with or endorsed by Grinding Gear Games in any way.**
-**이 제품은 어떤 식으로도 Grinding Gear Games와 제휴하지 않았으며 Grinding Gear Games의 보증을 받지 않았습니다.**

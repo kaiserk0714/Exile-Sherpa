@@ -29,16 +29,25 @@ func drawCtl(d *drawItem) {
 	pSetBkMode.Call(dc, 1)
 	if d.ctlType == 4 {
 		old, _, _ := pSelectObject.Call(dc, setFontB)
-		inner, tc := sFoot, th.text
+		inner, tc := sFoot, th.textPrimary
 		if d.itemState&1 != 0 {
 			inner = sSel
 		}
 		switch d.ctlID {
 		case idSave:
-			inner, tc = sAccent, th.on
-			frameRc(dc, d.rc, sAccent, inner)
+			inner, tc = sAccent, th.primaryText
+			if d.itemState&1 != 0 {
+				inner = sPressed
+			}
+			frameRc(dc, d.rc, inner, inner)
+		case idTheme:
+			if d.itemState&1 == 0 {
+				inner = sField
+			}
+			tc = th.heading
+			frameRc(dc, d.rc, sLine, inner)
 		case idQuit:
-			tc = th.warn
+			tc = th.error
 			frameRc(dc, d.rc, sLine, inner)
 		default:
 			frameRc(dc, d.rc, sLine, inner)
@@ -67,11 +76,7 @@ func drawCtl(d *drawItem) {
 	buf := make([]uint16, n+1)
 	pSendMessage.Call(d.hwndItem, 0x0148, uintptr(d.itemID), uintptr(unsafe.Pointer(&buf[0])))
 	old, _, _ := pSelectObject.Call(dc, setFont)
-	tc := th.text
-	if d.hwndItem == cTheme {
-		tc = th.head
-	}
-	pSetTextColor.Call(dc, rgb(tc))
+	pSetTextColor.Call(dc, rgb(th.textPrimary))
 	rc := [4]int32{d.rc[0] + 6, d.rc[1], d.rc[2], d.rc[3]}
 	pDrawText.Call(dc, uintptr(unsafe.Pointer(&buf[0])), n, uintptr(unsafe.Pointer(&rc)), 0x04|0x20|0x0800)
 	pSelectObject.Call(dc, old)

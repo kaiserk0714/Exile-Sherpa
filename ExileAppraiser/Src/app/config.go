@@ -20,6 +20,7 @@ type config struct {
 	AutoTier    int    `json:"autoTier"`
 	Account     string `json:"account"`
 	Theme       int    `json:"theme"`
+	Theme2      int    `json:"theme2"`
 	HasPos      bool   `json:"hasPos"`
 	PosX        int32  `json:"posX"`
 	PosY        int32  `json:"posY"`

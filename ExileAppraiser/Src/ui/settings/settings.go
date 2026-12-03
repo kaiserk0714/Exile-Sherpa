@@ -36,13 +36,10 @@ func initSettings(inst uintptr) {
 
 	cInfo = ctl("STATIC", "", 0, 30, 22, 440, 84, 0)
 	y := 128
-	ctl("STATIC", "테마", 0, lx, y+4, 140, 22, 0)
-	var tn []string
-	for _, t := range themes {
-		tn = append(tn, t.name)
-	}
-	cTheme = comboBox(cx, y, cw, tn)
-	hint("설정 창과 시세창 색이 함께 바뀝니다", cx, y+34, cw)
+	ctl("STATIC", "색상 테마", 0, lx, y+4, 140, 22, 0)
+
+	cThemeBtn = ctl("BUTTON", "", 0x00010000|0x000B, cx, y, cw, 28, idTheme)
+	hint("누르면 테마 10가지를 미리 보고 고를 수 있습니다", cx, y+34, cw)
 	y += 64
 	ctl("STATIC", "서버", 0, lx, y+4, 140, 22, 0)
 	cServer = comboBox(cx, y, cw, []string{"카카오 (한글 클라이언트)", "글로벌 (영어 클라이언트)"})
@@ -116,7 +113,7 @@ func openSettings() {
 		}
 	}
 	pSendMessage.Call(cTier, 0x014E, uintptr(ti), 0)
-	pSendMessage.Call(cTheme, 0x014E, uintptr(cfg.Theme), 0)
+	themeLabel()
 	pSetWindowText.Call(cAcct, uintptr(unsafe.Pointer(u16(cfg.Account))))
 	pSetWindowText.Call(cInfo, uintptr(unsafe.Pointer(u16(tr(info)))))
 
@@ -165,8 +162,8 @@ func closeSettings() {
 		trayTold = true
 		trayTip("Exile Appraiser가 계속 실행 중입니다", "창을 닫아도 꺼지지 않습니다. 작업 표시줄 오른쪽(시계 옆) 아이콘에서 설정을 다시 열거나 프로그램을 끌 수 있습니다.")
 	}
-	if curTheme != cfg.Theme {
-		applyTheme(cfg.Theme)
+	if thmWnd != 0 {
+		pShowWindow.Call(thmWnd, 0)
 	}
 	hotOn, hotFail = false, false
 }
@@ -207,9 +204,6 @@ func saveSettings() {
 	if i, _, _ := pSendMessage.Call(cDeep, 0x0147, 0, 0); i == 0 || i == 1 {
 		cfg.Deep = i == 1
 	}
-	if i, _, _ := pSendMessage.Call(cTheme, 0x0147, 0, 0); int(i) >= 0 && int(i) < len(themes) {
-		cfg.Theme = int(i)
-	}
 	var ab [128]uint16
 	user32.NewProc("GetWindowTextW").Call(cAcct, uintptr(unsafe.Pointer(&ab[0])), 128)
 	cfg.Account = strings.TrimSpace(syscall.UTF16ToString(ab[:]))
@@ -244,16 +238,16 @@ func setProc(h uintptr, msg uint32, wp, lp uintptr) uintptr {
 		pSetBkMode.Call(wp, 1)
 		switch {
 		case lp == cInfo:
-			pSetTextColor.Call(wp, rgb(th.text))
+			pSetTextColor.Call(wp, rgb(th.textPrimary))
 			return sCard
 		case hintCtl[lp]:
-			pSetTextColor.Call(wp, rgb(th.dim))
+			pSetTextColor.Call(wp, rgb(th.textSecondary))
 		default:
-			pSetTextColor.Call(wp, rgb(th.text))
+			pSetTextColor.Call(wp, rgb(th.textPrimary))
 		}
 		return sBg
 	case 0x0134, 0x0133:
-		pSetTextColor.Call(wp, rgb(th.text))
+		pSetTextColor.Call(wp, rgb(th.textPrimary))
 		pSetBkMode.Call(wp, 1)
 		return sField
 	case 0x002C:
@@ -263,13 +257,10 @@ func setProc(h uintptr, msg uint32, wp, lp uintptr) uintptr {
 		drawCtl((*drawItem)(unsafe.Pointer(lp)))
 		return 1
 	case 0x0111:
-		if wp>>16 == 1 && lp == cTheme && lp != 0 {
-			if i, _, _ := pSendMessage.Call(cTheme, 0x0147, 0, 0); int(i) >= 0 && int(i) < len(themes) {
-				applyTheme(int(i))
-			}
-			return 0
-		}
 		switch wp & 0xffff {
+		case idTheme:
+			openThemes()
+			return 0
 		case idSave, 1:
 			saveSettings()
 			return 0

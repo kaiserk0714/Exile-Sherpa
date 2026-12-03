@@ -1,5 +1,5 @@
 *.exe
-!Download/*.exe
+!ExileAppraiser/Download/*.exe
 *.syso
 *.zip
 .build/

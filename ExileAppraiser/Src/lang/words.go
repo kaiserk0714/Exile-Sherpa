@@ -75,7 +75,11 @@ var trWords = map[string]string{
 	"한손 철퇴": "One Hand Mace", "양손 철퇴": "Two Hand Mace", "양손 검": "Two Hand Sword", "스킬 젬": "Skill Gem", "보조 젬": "Support Gem", "시신": "Corpse", "지도": "Map",
 	"쉐이퍼": "Shaper", "엘더": "Elder", "십자군": "Crusader", "대속자": "Redeemer", "사냥꾼": "Hunter", "전쟁군주": "Warlord",
 
-	"테마": "Theme", "설정 창과 시세창 색이 함께 바뀝니다": "Recolours this window and the price panel",
+	"색상 테마": "Colour theme", "누르면 테마 10가지를 미리 보고 고를 수 있습니다": "Click to preview and pick one of 10 themes",
+	"기본 테마로 초기화": "Reset to default", "✓ 사용 중": "✓ In use",
+	"01. 라이트 블루": "01. Light Blue", "02. 다크 모드": "02. Dark Mode", "03. 그린 내추럴": "03. Green Natural",
+	"04. 퍼플 크리에이티브": "04. Purple Creative", "05. 오렌지 에너지": "05. Orange Energy", "06. 네이비 프로페셔널": "06. Navy Professional",
+	"07. 핑크 소프트": "07. Pink Soft", "08. 민트 클린": "08. Mint Clean", "09. 모노톤 미니멀": "09. Monotone Minimal", "10. 다크 틸": "10. Dark Teal",
 	"서버": "Server", "카카오 (한글 클라이언트)": "Kakao (Korean client)", "글로벌 (영어 클라이언트)": "Global (English client)",
 	"검색 단축키": "Search hotkey", "칸을 누른 뒤 원하는 키 조합을 누르세요": "Click the box, then press the key combination",
 	"패널 닫기 키": "Close-panel key", "수치 여유": "Value tolerance", "패널이 뜨는 자리": "Panel position",

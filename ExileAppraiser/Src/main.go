@@ -268,7 +268,7 @@ func main() {
 	}
 	font, fontB, fontT = mkFont(18, 400), mkFont(18, 700), mkFont(21, 700)
 	loadCfg()
-	applyTheme(cfg.Theme)
+	applyTheme(themeIndex())
 
 	loadImage := user32.NewProc("LoadImageW")
 	appIcon, _, _ = loadImage.Call(inst, 1, 1, 0, 0, 0x0040|0x8000)

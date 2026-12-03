@@ -1,114 +1,33 @@
-# Exile Appraiser
+# Exile Sherpa
 
 [한국어](README.md) | **English**
 
-[Download](#download) · [How it works](#what-the-program-does-exactly) · [What it does not do](#what-the-program-does-not-do) · [Thanks](#thanks) · [License](#license)
-
-A price-check overlay for Path of Exile 1. Hover an item, press a hotkey, and the prices of similar listings on the trade site appear next to the game. It is built for deciding what to sell your own item for.
+A set of tools that lets people new to Path of Exile get going without a wall of settings, the way a sherpa climbs the mountain with you.
 
 **This product isn't affiliated with or endorsed by Grinding Gear Games in any way.**
-It is not affiliated with Kakao Games either. Use it at your own risk.
 
-## Download
-- **[Download Exile Appraiser.exe](https://github.com/kaiserk0714/Trade_poe_Exile_Appraiser/raw/main/Download/Exile%20Appraiser.exe)** (latest version, no installation)
-- The same file is in the [Download](Download) folder. Older versions are under [Releases](https://github.com/kaiserk0714/Trade_poe_Exile_Appraiser/releases).
-- The program is not code-signed, so Windows may show a warning on first run.
+## Tools
 
-## What the program does (exactly)
+| Tool | What it does | Status |
+|---|---|---|
+| **[Exile Appraiser](ExileAppraiser/README.en.md)** | Press a hotkey over an item to see trade prices and an estimated selling price next to the game | Available · [Download](https://github.com/kaiserk0714/Exile-Sherpa/raw/main/ExileAppraiser/Download/Exile%20Appraiser.exe) |
+| **[Exile Sifter](ExileSifter/README.md)** | Item filter editor for beginners | In preparation |
 
-### When you press the hotkey (default Ctrl+D)
-1. It sends the item-copy key (Ctrl+C) to the game window **once**. This is the game's own "copy item text" feature.
-2. It reads the copied item text from the clipboard **once**.
-3. It sends **one search** to the trade site and, if there are listings, **one price fetch** for the 10 cheapest. This is the same unit as pressing the search button once on the official trade site.
-4. It shows the result (lowest price for your mods, estimated selling price).
-
-### Every other request happens only when you click
-- **"Search with the ticked mods"** after changing ticks or min~max values: one search + one price fetch
-- **"Check listings unsold for over a day"**: one search + one price fetch
-- Ticking mods, typing numbers, opening the comparison table and paging listings send nothing to the trade site.
-- The same item is not searched again for 10 minutes; the stored result is shown instead.
-
-### When the program starts
-- It downloads the trade site's mod list, item list and league names (once a day, then uses saved files).
-- It downloads currency prices from poe.ninja.
-- It checks this repository's latest release and asks whether to update if a newer version exists.
-
-## What the program does not do
-- **No automation loops**: it never searches by itself on a timer or by reading the screen. Every trade request starts from one key press or one click.
-- **No trade automation**: it does not whisper, invite, trade, buy or travel to hideouts. If you want to buy, "Open this search on the trade site" opens the official page in your browser.
-- **No game memory or game file access**: it only checks the game window's position and process name.
-- **No login data**: it does not use your account login, cookies (POESESSID) or password.
-- **No mouse control**: it never moves or clicks the mouse for you.
-
-## Things to know
-- **How it queries the trade site**: it uses the same addresses as the official trade website (`/api/trade/search`, `/api/trade/fetch`, `/api/trade/exchange`, `/api/trade/data/*`). These are not part of Grinding Gear Games' documented developer API. Other price-check tools work the same way, but GGG does not guarantee that this is allowed.
-- **Rate limits**: it reads the limits the trade site returns and stays within them, waiting or not sending when close to the limit. The limit is shared with trade searches from your browser on the same network address.
-- **Key capture**: while the price panel is shown, the close key (default Space) is not passed to the game. While typing into a number box, digits, the decimal point, Backspace, Enter and Esc are not passed to the game either. They return to the game when you finish typing or close the panel.
-- **Administrator rights**: it runs as administrator so the hotkey and copy key also work when the game runs as administrator.
-- **Supported**: Path of Exile 1 on the Kakao Korean realm (poe.kakaogames.com) and the global English realm (pathofexile.com). Path of Exile 2 is not supported yet.
-
-## Files the program creates (next to the exe)
-| File | Contents |
-|---|---|
-| `overlay-settings.json` | Settings (hotkey, theme, server, account name, ...) |
-| `overlay-log.txt` | Activity log. **The copied item text is written here as is** (including the price in the note) |
-| `stats-cache.json`, `items-cache.json`, `static-cache.json` | Mod and item lists downloaded from the trade site |
-| `overlay-limits.json` | Rate-limit bookkeeping |
-
-These files stay on your computer and are not sent anywhere.
-
-## Hosts it connects to
-- `poe.kakaogames.com` or `www.pathofexile.com` - trade site queries
-- `poe.ninja` - currency and item prices
-- `api.github.com`, `github.com` - update check and download
-
-## Source layout
+## Layout
 ```
-Src/
-  main.go      program entry point
-  app/         settings, version, log
-  item/        item text parsing
-  trade/       trade site communication (requests, rate limits, search, prices)
-  price/       price logic (search flow, estimate, listing comparison)
-  ui/          windows (panel, settings, launcher, theme, tray)
-  platform/    Windows features (game window, hotkeys, clipboard)
-  lang/        Korean to English translation
-  update/      self-update
-  tests/       test code (not needed to run the program)
-  build/       build tools and icon
+ExileAppraiser/   price-check program (README, changelog, Download, Src)
+ExileSifter/      item filter editor (in preparation)
 ```
-The folders are for readability; every file belongs to one Go package (`package main`). So instead of running `go build` inside a folder, the build tool gathers the files into one place and builds there.
+Each tool has its own folder, with its source in the `Src` folder inside.
 
-## Building
-You need Go 1.21+ and Python 3 with Pillow.
-
-```
-python Src/build/build.py
-```
-
-`Exile Appraiser.exe` is created at the top of the repository. On Windows you can also double-click `Src/build/build.bat`.
-
-Changes per version are listed in [CHANGELOG.md](CHANGELOG.md) (Korean).
+## Operating systems
+Windows only. If you want to build these for another operating system, you are free to use the source in this repository.
 
 ## Thanks
-
-### Community
-- **[Path of Exile Trade](https://www.pathofexile.com/trade)** (Grinding Gear Games) and **[Kakao Games trade site](https://poe.kakaogames.com/trade)** for the game and the official trade sites.
-- **[poe.ninja](https://poe.ninja)** for currency and item price data.
-- **[Awakened PoE Trade](https://github.com/SnosMe/awakened-poe-trade)** and **[Sidekick](https://github.com/Sidekick-Poe/Sidekick)**, the price-check tools that came first. They were a reference for how many trade requests to send and how. No code was taken from them.
-
-### Technology
-- **[Go](https://go.dev)**, the language this program is written in.
-
-None of the companies or projects above are affiliated with this program or endorse it.
+See the "Thanks" section of each tool's README. [Exile Appraiser](ExileAppraiser/README.en.md#thanks)
 
 ## License
-[MIT License](LICENSE).
-
-Licenses of other software included in the executable are listed in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+[MIT License](LICENSE). Licenses of other included software are in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
 
 ## Author
 Jimmy's art space
-
----
-**This product isn't affiliated with or endorsed by Grinding Gear Games in any way.**

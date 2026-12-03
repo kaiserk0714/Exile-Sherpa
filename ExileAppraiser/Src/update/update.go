@@ -13,7 +13,7 @@ import (
 	"unsafe"
 )
 
-const updateRepo = "kaiserk0714/Trade_poe_Exile_Appraiser"
+const updateRepo = "kaiserk0714/Exile-Sherpa"
 
 func newer(a, b string) bool {
 	pa, pb := strings.Split(a, "."), strings.Split(b, ".")

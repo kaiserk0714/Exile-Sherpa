@@ -35,9 +35,10 @@ var closeKeys = []uint32{0x20, 0x1B, 0x09, 0xC0}
 var ratios = []int{60, 70, 80, 90, 100}
 
 const (
-	idSave = 101
-	idQuit = 102
-	idHide = 103
+	idSave  = 101
+	idQuit  = 102
+	idHide  = 103
+	idTheme = 104
 )
 
 func ctl(class, text string, style uintptr, x, y, w, h int, id uintptr) uintptr {
@@ -63,6 +64,7 @@ func relabelSettings() {
 		}
 		pSendMessage.Call(h, 0x014E, sel, 0)
 	}
+	themeLabel()
 }
 
 var (
@@ -86,7 +88,7 @@ var (
 	pDrawText     = user32.NewProc("DrawTextW")
 	pAdjustWndRc  = user32.NewProc("AdjustWindowRectEx")
 	setFontB      uintptr
-	cTheme        uintptr
+	cThemeBtn     uintptr
 	cAcct         uintptr
 	cServer       uintptr
 	cTier         uintptr

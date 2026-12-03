@@ -34,24 +34,24 @@ func lchPaint(h uintptr) {
 	pSetBkMode.Call(dc, 1)
 	fill(dc, 0, 0, lchW+40, lchH+40, sBg)
 	old, _, _ := pSelectObject.Call(dc, fontB)
-	lchText(dc, 18, 16, "실행할 게임을 고르세요", fontB, th.text)
+	lchText(dc, 18, 16, "실행할 게임을 고르세요", fontB, th.textPrimary)
 
 	pSelectObject.Call(dc, lchFontS)
 	ver := tr("버전 " + version)
-	lchText(dc, lchW-18-textW(dc, ver), 19, ver, lchFontS, th.dim)
+	lchText(dc, lchW-18-textW(dc, ver), 19, ver, lchFontS, th.textSecondary)
 
 	in := sCard
 	if lchHover == 1 {
 		in = sSel
 	}
 	frameRc(dc, lchCard1, sAccent, in)
-	lchText(dc, lchCard1[0]+16, lchCard1[1]+9, "Path of Exile 1", fontB, th.head)
-	lchText(dc, lchCard1[0]+16, lchCard1[1]+31, "시세 오버레이 시작", lchFontS, th.text)
-	lchText(dc, lchCard1[2]-32, lchCard1[1]+17, "▶", fontB, th.accent)
+	lchText(dc, lchCard1[0]+16, lchCard1[1]+9, "Path of Exile 1", fontB, th.heading)
+	lchText(dc, lchCard1[0]+16, lchCard1[1]+31, "시세 오버레이 시작", lchFontS, th.textPrimary)
+	lchText(dc, lchCard1[2]-32, lchCard1[1]+17, "▶", fontB, th.primary)
 
 	frameRc(dc, lchCard2, sLine, sBg)
-	lchText(dc, lchCard2[0]+16, lchCard2[1]+9, "Path of Exile 2", fontB, th.dim)
-	lchText(dc, lchCard2[0]+16, lchCard2[1]+31, "준비 중 · 아직 사용할 수 없습니다", lchFontS, th.dim)
+	lchText(dc, lchCard2[0]+16, lchCard2[1]+9, "Path of Exile 2", fontB, th.textSecondary)
+	lchText(dc, lchCard2[0]+16, lchCard2[1]+31, "준비 중 · 아직 사용할 수 없습니다", lchFontS, th.textSecondary)
 
 	y := lchCard2[3] + 14
 	if !english() {
@@ -67,7 +67,7 @@ func lchPaint(h uintptr) {
 
 func lchRaw(dc uintptr, x, y int32, s string) {
 	pSelectObject.Call(dc, lchFontS)
-	pSetTextColor.Call(dc, rgb(th.dim))
+	pSetTextColor.Call(dc, rgb(th.textSecondary))
 	u, _ := syscall.UTF16FromString(s)
 	pTextOut.Call(dc, uintptr(x), uintptr(y), uintptr(unsafe.Pointer(&u[0])), uintptr(len(u)-1))
 }
@@ -108,6 +108,7 @@ func lchProc(h uintptr, msg uint32, wp, lp uintptr) uintptr {
 		return 0
 	case wmDestroy:
 		lchDone = true
+		lchWnd = 0
 		return 0
 	}
 	r, _, _ := pDefWindowProc.Call(h, uintptr(msg), wp, lp)
