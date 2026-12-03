@@ -123,8 +123,9 @@ func paint(p *panel) {
 				if l.BoxSel == k+1 {
 					border = sAccent
 				}
-				fill(dc, x0, y-3, x0+boxW, y+rowH-5, border)
-				fill(dc, x0+1, y-2, x0+boxW-1, y+rowH-6, hiBrush)
+
+				fill(dc, x0, y, x0+boxW, y+rowH-2, border)
+				fill(dc, x0+1, y+1, x0+boxW-1, y+rowH-3, hiBrush)
 				if txt != "" {
 					pSetTextColor.Call(dc, tcol(cText, false))
 					u, _ := syscall.UTF16FromString(txt)
