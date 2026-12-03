@@ -131,9 +131,12 @@ func addMods(l *listing, kind string, raws []json.RawMessage, local bool) {
 			}
 		}
 		id := m.Hash
-		if id == "" {
-			if e, ok := lookup(kind, mm.NKey, local); ok {
+		if e, ok := lookup(kind, mm.NKey, local); ok {
+			if id == "" {
 				id = e.ID
+			}
+			if tv, ok := valueBy(desc, e.Tmpl); ok {
+				mm.V, mm.HasV = tv, true
 			}
 		}
 		if id != "" {

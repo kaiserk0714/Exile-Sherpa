@@ -48,9 +48,6 @@ func TestQueryWeaponAndCorrupted(t *testing.T) {
 }
 
 func TestPickWeapon(t *testing.T) {
-	old := statLoc
-	defer func() { statLoc = old }()
-	statLoc = map[string]map[string]statEntry{"explicit": {"물리 피해 #% 증가": {ID: "explicit.stat_local_phys"}}}
 	it := &Item{PDPS: 389.4, DPS: 389.4}
 	d := dpsFilters(it)
 	fl := append(d, Filter{ID: "explicit.stat_local_phys", Label: "[접두 T1] 물리 피해 170% 증가", Grp: "h1"},
@@ -64,8 +61,46 @@ func TestPickWeapon(t *testing.T) {
 
 	s = &session{it: it, all: fl, sel: []bool{true, false, true, true}}
 	s.pickWeapon(len(d))
-	if s.sel[0] || s.sel[1] || !s.sel[2] {
+	if !s.sel[0] || s.sel[1] || !s.sel[2] {
 		t.Fatalf("체크 %v", s.sel)
+	}
+
+	s = &session{it: it, all: append(append([]Filter{}, d...), fl[2:]...), sel: []bool{true, true, true}}
+	s.pickWeapon(len(d))
+	if s.sel[0] || !s.sel[1] || !s.sel[2] {
+		t.Fatalf("체크 %v", s.sel)
+	}
+}
+
+func TestValueByTemplate(t *testing.T) {
+	for _, c := range []struct {
+		line, tmpl string
+		want       float64
+	}{
+		{"1초마다 생명력 150.4 재생", "1초마다 생명력 # 재생", 150.4},
+		{"활 공격 시 냉기 피해 10~17 추가", "활 공격 시 냉기 피해 #~# 추가", 13.5},
+		{"최근 4초 이내 피격 피해를 받은 경우 주문 피해 막기 확률 +2%", "최근 4초 이내 피격 피해를 받은 경우 주문 피해 막기 확률 +#%", 2},
+		{"생명력 최대치 +29", "생명력 최대치 +#", 29},
+		{"원문을 모르는 줄 10~20", "", 15},
+	} {
+		if v, ok := valueBy(c.line, c.tmpl); !ok || v != c.want {
+			t.Errorf("%s → %v (기대 %v)", c.line, v, c.want)
+		}
+	}
+}
+
+func TestDpsMod(t *testing.T) {
+	yes := []string{"[접두 T4] 물리 피해 133% 증가", "[접두 T3] 화염 피해 79~139 추가", "[접두 T4] 물리 피해 14~27 추가", "[접미 T2] 공격 속도 20% 증가", "[Prefix T1] 170% increased Physical Damage", "Adds 10 to 20 Fire Damage"}
+	no := []string{"[접두 T3] 활 공격 시 냉기 피해 10~17 추가", "[접두 T4] 주문 피해 66% 증가", "[접미 T1] 치명타 확률 35% 증가", "[접미 T1] 단검 사용 시 공격 속도 7% 증가", "[접두 T1] 원소 피해 30% 증가", "[Prefix T1] 80% increased Spell Damage"}
+	for _, s := range yes {
+		if !dpsMod.MatchString(s) {
+			t.Errorf("무기 피해 옵션인데 아니라고 함: %s", s)
+		}
+	}
+	for _, s := range no {
+		if dpsMod.MatchString(s) {
+			t.Errorf("무기 피해 옵션이 아닌데 맞다고 함: %s", s)
+		}
 	}
 }
 
@@ -79,7 +114,28 @@ func TestLoneLowest(t *testing.T) {
 		all = append(all, l.Text+" | "+l.Right)
 	}
 	txt := strings.Join(all, "\n")
-	if !strings.Contains(txt, "약 90 카오스") || !strings.Contains(txt, "두 번째 값을 기준") {
+	if !strings.Contains(txt, "약 90 카오스") || !strings.Contains(txt, "그 위 값을 기준") {
 		t.Errorf("동떨어진 최저가 처리가 안 됨:\n%s", txt)
+	}
+}
+
+func TestBaitCut(t *testing.T) {
+	for _, c := range []struct {
+		ps   []float64
+		want float64
+		cut  bool
+	}{
+		{[]float64{40, 90, 100, 110, 120}, 90, true},
+		{[]float64{10, 170, 170}, 170, true},
+		{[]float64{2, 25, 170, 510, 9350}, 2, false},
+		{[]float64{1, 3, 5, 10, 15, 20, 20, 170}, 1, false},
+		{[]float64{1, 2, 4, 5, 5, 5, 5, 5, 6, 10}, 1, false},
+		{[]float64{90, 95, 95, 95, 97}, 90, false},
+		{[]float64{250, 339}, 250, false},
+	} {
+		got, cut := baitCut(c.ps)
+		if got[0] != c.want || cut != c.cut {
+			t.Errorf("%v → 기준 %v (걸러 냄 %v), 기대 %v (%v)", c.ps, got[0], cut, c.want, c.cut)
+		}
 	}
 }

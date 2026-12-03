@@ -99,6 +99,14 @@ func (s *session) setGroup(i int, v bool) {
 
 var optTag = regexp.MustCompile(`^\[[^\]]*\] `)
 
+func baitCut(ps []float64) ([]float64, bool) {
+	cut := false
+	for n := 0; n < 2 && len(ps) >= 3 && ps[0] < ps[1]*0.5 && ps[2] <= ps[1]*1.3; n++ {
+		ps, cut = ps[1:], true
+	}
+	return ps, cut
+}
+
 func (s *session) pickWeapon(dps int) {
 	if dps <= 0 {
 		return
@@ -108,7 +116,8 @@ func (s *session) pickWeapon(dps int) {
 	}
 	good := false
 	for i := dps; i < len(s.all); i++ {
-		if s.sel[i] && dpsMod.MatchString(s.all[i].Label) && isLocalStat(s.all[i]) {
+
+		if dpsMod.MatchString(s.all[i].Label) {
 			good = true
 			s.setGroup(i, false)
 		}
@@ -150,17 +159,15 @@ func (s *session) lines() []Line {
 	if base != nil {
 		ps := prices(base.ls)
 		sortF(ps)
-		ps = trimLow(ps)
 		low := ps[0]
 
-		lone := len(ps) >= 3 && ps[0] < ps[2]*0.7
-		sell, crowd := low, crowded(ps)
-		if lone {
-			sell, crowd = ps[1], false
-		}
+		ref, lone := baitCut(ps)
+		sell, crowd := ref[0], crowded(ref)
 		if crowd {
-			sell = low * 0.8
+			sell = ref[0] * 0.8
 		}
+
+		wide := len(ps) >= 3 && ps[len(ps)/2] > ps[0]*5 && !lone
 		capNote := ""
 		if old != nil {
 			if us, days, ok := unsold(old.ls); ok && us <= sell {
@@ -187,7 +194,10 @@ func (s *session) lines() []Line {
 		}
 		out = append(out, L(basis, cDim))
 		if lone {
-			out = append(out, L(fmt.Sprintf(" ※ 최저가 %s는 다른 매물보다 훨씬 싸서 두 번째 값을 기준으로 함", fmtC(low)), cHead))
+			out = append(out, L(fmt.Sprintf(" ※ 최저가 %s는 다른 매물보다 훨씬 싸서 그 위 값을 기준으로 함", fmtC(low)), cHead))
+		}
+		if wide {
+			out = append(out, L(fmt.Sprintf(" ※ 매물 값이 크게 흩어져 있어(%s ~ %s) 예상가는 참고만 하세요", fmtC(ps[0]), fmtC(ps[len(ps)-1])), cWarn))
 		}
 		if len(base.ls) < 3 {
 			out = append(out, L(fmt.Sprintf(" ※ 매물이 %d건뿐이라 예상가는 참고만 하세요", len(base.ls)), cWarn))

@@ -60,15 +60,4 @@ func dpsFilters(it *Item) []Filter {
 	return out
 }
 
-var dpsMod = regexp.MustCompile(`피해|공격 속도|Damage|Attack Speed`)
-
-func isLocalStat(f Filter) bool {
-	for _, g := range statLoc {
-		for _, e := range g {
-			if e.ID == f.ID {
-				return true
-			}
-		}
-	}
-	return false
-}
+var dpsMod = regexp.MustCompile(`^(\[[^\]]*\] )?(물리 피해 [\d.]+% 증가|(물리|화염|냉기|번개|카오스) 피해 [\d.]+~[\d.]+ 추가|공격 속도 [\d.]+% 증가|[\d.]+% increased Physical Damage|Adds [\d.]+ to [\d.]+ (Physical|Fire|Cold|Lightning|Chaos) Damage|[\d.]+% increased Attack Speed)$`)

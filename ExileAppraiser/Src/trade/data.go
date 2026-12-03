@@ -10,6 +10,7 @@ import (
 type statEntry struct {
 	ID      string
 	HasHash bool
+	Tmpl    string
 }
 
 var numRe = regexp.MustCompile(`[+\-]?\d+(?:\.\d+)?`)
@@ -59,7 +60,7 @@ func parseStats(raw []byte) error {
 			}
 			k := norm(t)
 			if _, ok := dst[k]; !ok {
-				dst[k] = statEntry{e.ID, strings.Contains(e.Text, "#")}
+				dst[k] = statEntry{e.ID, strings.Contains(e.Text, "#"), t}
 			}
 		}
 		statMap[g.ID], statLoc[g.ID] = m, ml

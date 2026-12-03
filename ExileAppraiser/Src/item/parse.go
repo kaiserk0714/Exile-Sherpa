@@ -59,6 +59,35 @@ func lookup(kind, key string, local bool) (statEntry, bool) {
 	return statEntry{}, false
 }
 
+var tmplTok = regexp.MustCompile(`#|\d+(?:\.\d+)?`)
+
+func valueBy(line, tmpl string) (float64, bool) {
+	ns := numRe.FindAllString(line, -1)
+	ts := tmplTok.FindAllString(tmpl, -1)
+	if tmpl == "" || len(ns) == 0 || len(ns) != len(ts) {
+		return lineValue(line)
+	}
+	sum, n := 0.0, 0
+	for i, t := range ts {
+		if t != "#" {
+			continue
+		}
+		x := ns[i]
+		if n > 0 {
+			x = strings.TrimLeft(x, "+-")
+		}
+		v, _ := strconv.ParseFloat(x, 64)
+		sum += v
+		n++
+	}
+	if n == 0 {
+		return 0, false
+	}
+	return sum / float64(n), true
+}
+
+var gemLvlMod = regexp.MustCompile(`장착된 젬에 \d+레벨|Supported by Level \d+`)
+
 func lineValue(s string) (float64, bool) {
 	ns := numRe.FindAllString(s, -1)
 	if len(ns) == 0 {
@@ -354,6 +383,10 @@ func parseItem(text string) *Item {
 			it.Mods = append(it.Mods, mm)
 			continue
 		}
+		if tv, ok := valueBy(m.line, e.Tmpl); ok {
+			v, hasV = tv, true
+			mm.V, mm.HasV = tv, true
+		}
 		mm.Keys = []string{keyOf(e.ID)}
 		noteTier(keyOf(e.ID), m.kind, m.tier)
 		it.Mods = append(it.Mods, mm)
@@ -363,6 +396,9 @@ func parseItem(text string) *Item {
 		}
 		if e.HasHash && hasV && v > 0 {
 			f.Min, f.HasV, f.V = math.Floor(v*ratio()), true, v
+			if gemLvlMod.MatchString(m.line) {
+				f.Min = v
+			}
 		}
 		dup := false
 		for i, x := range it.Filters {
