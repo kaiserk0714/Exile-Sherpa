@@ -55,6 +55,7 @@ type Item struct {
 	Crafted                   []string
 	Mods                      []Mod
 	Props                     [][2]string
+	PDPS, EDPS, DPS           float64
 	Influence                 string
 	Life, Ele, Chaos          float64
 }

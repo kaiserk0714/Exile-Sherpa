@@ -210,10 +210,18 @@ func reloadData() {
 			lerr = loadLeague()
 		}
 		if lerr == nil && statsErr == nil {
-			loadDivine()
+			fresh := loadNinjaCached()
+			if !fresh {
+				loadDivine()
+			}
 			loadItems()
 			loadStatic()
-			go loadNinjaExtra()
+			if !fresh {
+				go func() {
+					loadNinjaExtra()
+					saveNinja()
+				}()
+			}
 		}
 		if statsErr != nil || lerr != nil {
 			e := statsErr

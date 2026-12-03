@@ -284,6 +284,7 @@ func parseItem(text string) *Item {
 		}
 	}
 
+	setDPS(it)
 	it.FTier, it.FKind = map[string]int{}, map[string]string{}
 	noteTier := func(key, kind, tier string) {
 		t := 0

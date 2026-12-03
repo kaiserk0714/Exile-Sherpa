@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"strings"
 )
 
 func scopeText() string {
@@ -84,10 +85,16 @@ func buildQuery(it *Item, fl []Filter, k int, desc ...bool) []byte {
 		}
 		tf["rarity"] = map[string]any{"option": "nonunique"}
 	}
+
+	corr := "false"
+	if it.Corrupted {
+		corr = "true"
+	}
+	misc["corrupted"] = map[string]any{"option": corr}
+	wf := map[string]any{}
 	if len(fl) > 0 {
 		var sf []any
 		for _, f := range fl {
-			m := map[string]any{"id": f.ID}
 			val := map[string]any{}
 			if f.HasV {
 				val["min"] = f.Min
@@ -95,14 +102,29 @@ func buildQuery(it *Item, fl []Filter, k int, desc ...bool) []byte {
 			if mx, ok := it.FMax[f.Key]; ok {
 				val["max"] = mx
 			}
+			if strings.HasPrefix(f.ID, "weapon.") {
+				if len(val) > 0 {
+					wf[strings.TrimPrefix(f.ID, "weapon.")] = val
+				}
+				continue
+			}
+			m := map[string]any{"id": f.ID}
 			if len(val) > 0 {
 				m["value"] = val
 			}
 			sf = append(sf, m)
 		}
-		q["stats"] = []any{map[string]any{"type": "count", "value": map[string]any{"min": k}, "filters": sf}}
+		if k > len(sf) {
+			k = len(sf)
+		}
+		if len(sf) > 0 {
+			q["stats"] = []any{map[string]any{"type": "count", "value": map[string]any{"min": k}, "filters": sf}}
+		}
 	}
 	fs := map[string]any{"type_filters": map[string]any{"filters": tf}}
+	if len(wf) > 0 {
+		fs["weapon_filters"] = map[string]any{"filters": wf}
+	}
 	if len(misc) > 0 {
 		fs["misc_filters"] = map[string]any{"filters": misc}
 	}

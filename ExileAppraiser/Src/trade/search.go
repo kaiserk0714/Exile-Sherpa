@@ -149,7 +149,9 @@ func addMods(l *listing, kind string, raws []json.RawMessage, local bool) {
 }
 
 func fetch(ids []string, qid string, local bool) ([]listing, error) {
-	if w := limFetch.wait(); w > 0 {
+	if w := limFetch.wait(); w > 15*time.Second {
+		return nil, &waitErr{w}
+	} else if w > 0 {
 		time.Sleep(w)
 	}
 	fb, err := doReq("GET", host+"/api/trade/fetch/"+strings.Join(ids, ",")+"?query="+qid, nil, limFetch)
@@ -186,6 +188,11 @@ func fetch(ids []string, qid string, local bool) ([]listing, error) {
 				Fractured []json.RawMessage `json:"fracturedMods"`
 				Infl      map[string]bool   `json:"influences"`
 				Corrupted bool              `json:"corrupted"`
+				Extended  struct {
+					DPS  float64 `json:"dps"`
+					PDPS float64 `json:"pdps"`
+					EDPS float64 `json:"edps"`
+				} `json:"extended"`
 			} `json:"item"`
 		} `json:"result"`
 	}
@@ -210,6 +217,9 @@ func fetch(ids []string, qid string, local bool) ([]listing, error) {
 		}
 		l.Whisper, l.QID = x.Listing.Whisper, qid
 		l.Corrupted = x.Item.Corrupted
+		if e := x.Item.Extended; e.DPS > 0 {
+			l.Stats["weapon.dps"], l.Stats["weapon.pdps"], l.Stats["weapon.edps"] = e.DPS, e.PDPS, e.EDPS
+		}
 		for _, pp := range x.Item.Props {
 			if len(pp.Values) > 0 && len(pp.Values[0]) > 0 {
 				l.Props = append(l.Props, [2]string{markupRe.ReplaceAllString(pp.Name, "$2"), fmt.Sprint(pp.Values[0][0])})

@@ -11,6 +11,51 @@ var divRate = 145.0
 
 var divFresh = false
 
+var divAt time.Time
+
+type ninjaSaved struct {
+	At  int64              `json:"at"`
+	Div float64            `json:"div"`
+	Cur map[string]float64 `json:"cur"`
+}
+
+func saveNinja() {
+	ninjaMu.Lock()
+	d := ninjaSaved{ninjaAt.UnixMilli(), divRate, ninjaCur}
+	b, err := json.Marshal(d)
+	ninjaMu.Unlock()
+	if err == nil && divFresh && len(d.Cur) > 0 {
+		cacheSave("ninja-"+league, b)
+	}
+}
+
+func loadNinjaCached() bool {
+	raw, _ := cacheLoad("ninja-" + league)
+	var d ninjaSaved
+	if raw == nil || json.Unmarshal(raw, &d) != nil || len(d.Cur) == 0 || d.Div <= 20 {
+		return false
+	}
+	at := time.UnixMilli(d.At)
+	if time.Since(at) > 30*time.Minute || time.Since(at) < 0 {
+		return false
+	}
+	ninjaMu.Lock()
+	ninjaCur, ninjaAt = d.Cur, at
+	ninjaMu.Unlock()
+	divRate, divFresh, divAt = d.Div, true, at
+	logf("ninja prices %d from cache (%s old)", len(d.Cur), time.Since(at).Round(time.Second))
+	return true
+}
+
+func refreshDivine() {
+	if league == "" || time.Since(divAt) < 30*time.Minute {
+		return
+	}
+	divAt = time.Now()
+	loadDivine()
+	saveNinja()
+}
+
 func loadDivine() {
 	b, err := doReq("GET", "https://poe.ninja/poe1/api/economy/exchange/current/overview?league="+url.QueryEscape(league)+"&type=Currency", nil, nil)
 	if err != nil {
@@ -29,7 +74,7 @@ func loadDivine() {
 	nc := map[string]float64{}
 	for _, l := range d.Lines {
 		if l.ID == "divine" && l.V > 20 && l.V < 2000 {
-			divRate, divFresh = l.V, true
+			divRate, divFresh, divAt = l.V, true, time.Now()
 		}
 		if l.V > 0 {
 			nc[l.ID] = l.V

@@ -99,6 +99,32 @@ func (s *session) setGroup(i int, v bool) {
 
 var optTag = regexp.MustCompile(`^\[[^\]]*\] `)
 
+func (s *session) pickWeapon(dps int) {
+	if dps <= 0 {
+		return
+	}
+	for i := 0; i < dps; i++ {
+		s.sel[i] = false
+	}
+	good := false
+	for i := dps; i < len(s.all); i++ {
+		if s.sel[i] && dpsMod.MatchString(s.all[i].Label) && isLocalStat(s.all[i]) {
+			good = true
+			s.setGroup(i, false)
+		}
+	}
+	if !good {
+		return
+	}
+	want := "weapon.pdps"
+	if s.it.EDPS > s.it.PDPS {
+		want = "weapon.edps"
+	}
+	for i := 0; i < dps; i++ {
+		s.sel[i] = s.all[i].ID == want
+	}
+}
+
 func head2(t, r string) Line {
 	return Line{Text: t, Color: cHead, Bold: true, Sep: true, Right: r, RColor: cDim}
 }
@@ -126,7 +152,12 @@ func (s *session) lines() []Line {
 		sortF(ps)
 		ps = trimLow(ps)
 		low := ps[0]
+
+		lone := len(ps) >= 3 && ps[0] < ps[2]*0.7
 		sell, crowd := low, crowded(ps)
+		if lone {
+			sell, crowd = ps[1], false
+		}
 		if crowd {
 			sell = low * 0.8
 		}
@@ -155,6 +186,9 @@ func (s *session) lines() []Line {
 			basis += " · 내 것이 옵션이 더 맞아 더 받을 수 있음"
 		}
 		out = append(out, L(basis, cDim))
+		if lone {
+			out = append(out, L(fmt.Sprintf(" ※ 최저가 %s는 다른 매물보다 훨씬 싸서 두 번째 값을 기준으로 함", fmtC(low)), cHead))
+		}
 		if len(base.ls) < 3 {
 			out = append(out, L(fmt.Sprintf(" ※ 매물이 %d건뿐이라 예상가는 참고만 하세요", len(base.ls)), cWarn))
 		}
@@ -502,6 +536,7 @@ func priceCheck(text string, show func([]Line)) {
 	gmu.Lock()
 	groups, gFilters, gItem, gOpts = nil, nil, nil, nil
 	gmu.Unlock()
+	refreshDivine()
 	it := parseItem(text)
 	if it == nil {
 		show([]Line{L("아이템 글자를 읽지 못했습니다.", cWarn), L("아이템 위에 마우스를 올리고 다시 눌러 주세요.", cDim)})
@@ -520,6 +555,9 @@ func priceCheck(text string, show func([]Line)) {
 		subLine.Right, subLine.RColor = "타락", cWarn
 	}
 	head := []Line{{Text: title, Color: cTitle, Title: true}, subLine}
+	if it.DPS > 0 {
+		head = append(head, L(fmt.Sprintf("물리 DPS %g · 원소 DPS %g · 전체 DPS %g", it.PDPS, it.EDPS, it.DPS), cDim))
+	}
 	fail := func(msg string) { show(append(append([]Line{}, head...), L(msg, cWarn))) }
 	if statsErr != nil || league == "" {
 		fail("거래소 기본 자료를 받지 못했습니다. 프로그램을 다시 켜 주세요.")
@@ -559,6 +597,12 @@ func priceCheck(text string, show func([]Line)) {
 		s.steps = append(s.steps, &step{label: "같은 고유 아이템", it: cloneItem(it)})
 	case it.Rarity == "희귀" || it.Rarity == "마법" || it.Rarity == "고유":
 		fl := it.Filters
+		dps := 0
+		if strings.HasPrefix(cat, "weapon") {
+			d := dpsFilters(it)
+			dps = len(d)
+			fl = append(d, fl...)
+		}
 		if len(fl) > 20 {
 			fl = fl[:20]
 		}
@@ -579,6 +623,7 @@ func priceCheck(text string, show func([]Line)) {
 		for i := range fl {
 			s.sel[i] = s.sel[s.lead(i)]
 		}
+		s.pickWeapon(dps)
 	default:
 		fail("이 버전은 희귀·마법·고유 장비만 검색합니다.")
 		return

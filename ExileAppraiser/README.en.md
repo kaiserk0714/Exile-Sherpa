@@ -33,6 +33,12 @@ It is not affiliated with Kakao Games either. Use it at your own risk.
 - It downloads currency prices from poe.ninja.
 - It checks this repository's latest release and asks whether to update if a newer version exists.
 
+### What goes into the search
+- The ticked mods and their values (min–max), item slot, rarity
+- **Corrupted or not**: only listings in the same state as your item.
+- **Weapon DPS**: computed from the item text (physical damage, elemental damage, attacks per second). A weapon with good damage mods is searched by physical or elemental DPS (whichever is higher) instead of those mods.
+- Not included: base type and defence values, item level, influence, sockets and links. Real prices can differ because of these.
+
 ## What the program does not do
 - **No automation loops**: it never searches by itself on a timer or by reading the screen. Every trade request starts from one key press or one click.
 - **No trade automation**: it does not whisper, invite, trade, buy or travel to hideouts. If you want to buy, "Open this search on the trade site" opens the official page in your browser.

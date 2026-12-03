@@ -135,6 +135,7 @@ func simpleCheck(it *Item, kind, text, title string, lines []Line, show func([]L
 			status("시세 받는 중…")
 			loadDivine()
 			loadNinjaExtra()
+			saveNinja()
 		}
 		unit, src := 0.0, ""
 		if v := ninjaPrice(id); v > 0 {
