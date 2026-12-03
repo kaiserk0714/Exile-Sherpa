@@ -24,7 +24,16 @@ Each tool has its own folder, with its source in the `Src` folder inside.
 Windows only. If you want to build these for another operating system, you are free to use the source in this repository.
 
 ## Thanks
-See the "Thanks" section of each tool's README. [Exile Appraiser](ExileAppraiser/README.en.md#thanks)
+
+### Community
+- **[Path of Exile Trade](https://www.pathofexile.com/trade)** (Grinding Gear Games) and **[Kakao Games trade site](https://poe.kakaogames.com/trade)** for the game and the official trade sites.
+- **[poe.ninja](https://poe.ninja)** for currency and item price data.
+- **[Awakened PoE Trade](https://github.com/SnosMe/awakened-poe-trade)** and **[Sidekick](https://github.com/Sidekick-Poe/Sidekick)**, the price-check tools that came first. They were a reference for how many trade requests to send and how. No code was taken from them.
+
+### Technology
+- **[Go](https://go.dev)**, the language Exile Appraiser is written in.
+
+None of the companies or projects above are affiliated with these tools or endorse them.
 
 ## License
 [MIT License](LICENSE). Licenses of other included software are in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).

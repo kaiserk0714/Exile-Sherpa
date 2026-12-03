@@ -26,7 +26,16 @@ ExileSifter/      아이템 필터 에디터 (준비 중)
 윈도우만 지원합니다. 다른 운영체제용으로 만들고 싶다면 이 저장소의 소스를 자유롭게 가져다 쓰면 됩니다.
 
 ## 감사한 분들
-도구별 README의 "감사한 분들" 항목에 적었습니다. [Exile Appraiser](ExileAppraiser/README.md#감사한-분들)
+
+### 커뮤니티
+- **[Path of Exile 거래소](https://www.pathofexile.com/trade)** (Grinding Gear Games), **[카카오게임즈 거래소](https://poe.kakaogames.com/trade)**: 게임과 공식 거래소를 만들고 운영합니다.
+- **[poe.ninja](https://poe.ninja)**: 화폐와 아이템 시세 자료를 제공합니다.
+- **[Awakened PoE Trade](https://github.com/SnosMe/awakened-poe-trade)**, **[Sidekick](https://github.com/Sidekick-Poe/Sidekick)**: 먼저 길을 낸 시세 확인 도구들입니다. 거래소 요청을 얼마나, 어떻게 보내야 하는지 참고했습니다. 코드를 가져다 쓰지는 않았습니다.
+
+### 기술
+- **[Go](https://go.dev)**: Exile Appraiser를 만든 언어입니다.
+
+위 회사와 프로젝트는 이 도구들과 관계가 없으며, 이 도구들을 승인하거나 보증하지 않습니다.
 
 ## 라이선스
 [MIT License](LICENSE). 포함된 다른 소프트웨어의 라이선스는 [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)에 있습니다.
